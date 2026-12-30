@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>泊安智控 · 地下车库充电安全监测与演练平台</title><meta name="description" content="地下车库充电监测与安全演练教学原型。合成数据，可离线使用。"><link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+:root{--bg:#080f1e;--side:#0b1426;--panel:#101d32;--border:#20334f;--muted:#92a7c3;--white:#eef5ff;--brand:#4daaff;--rail:202px;--gap:18px;--pad:26px;color-scheme:dark}
+body{font:16px/1.55 "Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--white);margin:0;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}
+button{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid #2b4163;background:#152641;min-height:36px;padding:6px 14px;border-radius:7px;white-space:nowrap;font-size:14px;transition:background-color .16s,border-color .16s,color .16s}
+button:hover{background:#203959;border-color:#4277ad;color:white}
+button:disabled{opacity:.42;cursor:not-allowed}
+:focus-visible{outline:2px solid #5ddfff;outline-offset:2px}svg.ic{flex-shrink:0;vertical-align:middle}
+select,input:not([type=range]),textarea{font-size:14px;min-height:38px;background:#0b172a;padding:7px 12px;border:1px solid #2b4160;border-radius:7px;max-width:100%}
+select{appearance:none;padding-right:32px;background:#0d1a2f url("data:image/svg+xml,%3Csvg width='14' height='14' viewBox='0 0 14 14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 5l4 4 4-4' stroke='%239bb6da' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") right 10px center no-repeat}
+input[type=range]{width:100%;margin:0;accent-color:#3897ff;cursor:pointer}
+h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:1px}h2{font-size:17px;font-weight:600;letter-spacing:.35px}h3{font-size:16px}
+small,time{font-size:13px}em{font-weight:400;font-style:normal;font-size:14px;color:var(--muted);font-family:"Microsoft YaHei UI",sans-serif}
+.num,time,#clock{font-family:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.blue{--tone:#4aabff;color:var(--tone)}.green{--tone:#31dbb1;color:var(--tone)}.orange{--tone:#ffa756;color:var(--tone)}.yellow{--tone:#f4cc58;color:var(--tone)}.purple{--tone:#a08dff;color:var(--tone)}.red{--tone:#ff6e77;color:var(--tone)}
+.primary{background:linear-gradient(110deg,#277cf9,#1768ed);border-color:#4086f7;color:white;font-weight:500;box-shadow:0 3px 12px #116cf628}
+.primary:hover{background:#348cff;border-color:#5fb6ff}.danger{background:#752639;color:#ffd5dc;border-color:#af4057}
+.minor,.sq,.menu{border:none;background:transparent;color:var(--muted);min-height:30px;padding:4px 7px}
+.sq{border:1px solid var(--border);padding:0;width:32px;height:32px;color:#b0c5df;background:#14243d}
+.minor:hover,.menu:hover{color:var(--brand);background:#162943}.soft{background:#142c4d;color:#63b6ff;border-color:#244c77}
+.layout{min-height:100vh}
+#sidebar{display:flex;flex-direction:column;width:var(--rail);height:100dvh;background:linear-gradient(168deg,#0f1c34,#0c172b 48%,#0b1528);border-right:1px solid #1b2b45;position:fixed;left:0;top:0;z-index:12}
+.brand{display:flex;align-items:center;gap:10px;min-height:86px;padding:0 21px;border-bottom:1px solid #1b2b45;font-size:21px;font-weight:bold;letter-spacing:2px;line-height:1.38;white-space:nowrap}
+.brand svg{filter:drop-shadow(0 0 10px #168aff40);width:40px}.brand small{display:block;font-size:12px;font-weight:400;color:#80a0c5;letter-spacing:1px;margin-top:2px}
+nav{padding:0 13px 14px;overflow-y:auto;scrollbar-width:thin;flex:1}nav small{display:block;color:#718baa;letter-spacing:1px;padding:22px 16px 10px}
+nav button{border:none;border-radius:8px;background:transparent;width:100%;justify-content:flex-start;gap:13px;padding:0 16px;min-height:clamp(40px,5.18vh,54px);font-size:15px;color:#adc0da;margin-bottom:4px;text-align:left}
+nav button .ic{color:#7f9cbf}nav button:hover{background:#142948}
+nav [aria-current=page]{background:linear-gradient(100deg,#1263dc55,#186fcd32);color:#62baff;box-shadow:inset 3px 0 #3e9dff;font-weight:600}nav [aria-current=page] .ic{color:#52b1ff}
+#navAlarm b{display:inline-flex;align-items:center;justify-content:center;background:#c43749;color:white;border-radius:50%;width:18px;height:18px;font-size:12px}
+.railFoot{border-top:1px solid #1e304a;margin:0 14px;display:flex;align-items:center;gap:11px;padding:20px 6px;color:#8caacb;font-size:14px}.railFoot strong{font-weight:500;color:#b4cce7}.railFoot small{display:block;color:#7995b4;font-size:12px}
+#simIcon{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#152b4a;color:#5caeff}
+main{margin-left:var(--rail);min-height:100vh;min-width:0}header,.headL,.headR,#headplace,.status,.tools,.intro,.alert,.hint,.legend{display:flex;align-items:center}
+header{justify-content:space-between;min-height:76px;padding:12px var(--pad);background:#0c1629;border-bottom:1px solid #1b2b45;gap:10px}
+.headL,.headR{gap:18px}.menu{display:none}#headplace{color:#a3b8d3;border-left:1px solid #2b3c58;padding-left:17px;gap:6px;font-size:14px;white-space:nowrap}#headplace svg{color:#70a2d5}
+.status{gap:8px;font-size:14px;white-space:nowrap}.status i,.legend i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px color-mix(in srgb,currentColor 60%,transparent)}
+#clock{font-size:17px;padding-top:3px;color:#e6f2ff;white-space:nowrap;letter-spacing:.4px}#clock span{font-size:14px;color:#91a9c9;margin-right:5px}
+#enter{padding:8px 16px;min-height:38px}#full{border-color:#243754;width:36px;height:36px;background:#111e34}
+#main{padding:22px var(--pad) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);max-width:2000px;margin:auto}
+footer{padding:15px var(--pad) 17px;text-align:center;font-size:12px;color:#7088a9}footer i{height:9px;border-right:1px solid #3a536e;margin:0 8px}footer span{margin-left:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;min-width:0;overflow:hidden}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.metric{height:clamp(99px,11vh,122px);border-radius:12px;justify-content:flex-start;gap:16px;position:relative;padding:15px 21px;text-align:left;overflow:hidden;background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 5%,#101d32),#101d32 85%)}
+.metric:hover{border-color:var(--tone)}.tileIcon,.event>span{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:color-mix(in srgb,var(--tone) 13%,transparent);width:46px;height:46px;border-radius:13px;color:var(--tone)}
+.metricText{display:flex;flex-direction:column;gap:6px;z-index:1}.metricText small{font-size:14px;color:#a4b9d1}
+.metricText b{font-size:34px;line-height:1;font-weight:600;color:white}.metricText em{margin-left:6px}.spark{position:absolute;width:26%;height:34px;right:16px;bottom:20px}
+.grid{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.95fr) minmax(326px,1fr);align-items:stretch;min-width:0}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 12px;min-height:57px}
+.panelHead h2{display:flex;align-items:center;gap:9px;flex-shrink:0}.panelHead h2 .ic{color:var(--brand)}
+.tools{gap:10px;flex-wrap:wrap;justify-content:flex-end}.seg{display:flex;gap:2px;background:#0a172b;border-radius:7px;border:1px solid #243955;padding:3px}
+.seg button{border-radius:5px;min-height:24px;font-size:13px;line-height:1.45;background:transparent;color:var(--muted);border:0;padding:3px 12px}
+.seg button:hover{color:white}.seg .on{color:#78c5ff;background:#1a3c68}
+.scene{display:flex;flex-direction:column;position:relative;min-height:clamp(422px,48.5vh,650px);background:radial-gradient(ellipse at 50% 54%,#0b2f58 6%,#0a1c36 60%,#0d1b31 92%)}
+.scene.large{min-height:clamp(480px,65vh,790px)}
+.scene .panelHead{background:linear-gradient(#101e34,#101e3499,transparent);z-index:2;padding-bottom:6px}
+.stage{flex:1;position:relative;min-height:325px;overflow:hidden}
+.stage canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage:after{position:absolute;pointer-events:none;content:"";inset:0;background:linear-gradient(#0c1c31aa,transparent 13%,transparent 82%,#0a182cd9 98%),linear-gradient(90deg,#0b1b308f,transparent 22%,transparent 82%,#0b1b308f)}
+#floorRail,.zoom{position:absolute;display:flex;flex-direction:column;gap:4px;z-index:2;left:18px;top:46%;transform:translateY(-50%)}
+#floorRail button{width:40px;min-height:25px;height:clamp(25px,3.1vh,34px);border:1px solid #284469;background:#102442cd;font-size:13px;color:#a2c4e8;padding:1px;border-radius:5px}
+#floorRail button.selected,#floorRail button:hover{background:#156dd9;color:#fff;border-color:#359cff}#floorRail button.red{color:#ffc1b7;background:#782f39}
+.zoom{left:auto;right:19px;top:auto;bottom:50px;transform:none}
+.stageFoot{position:absolute;bottom:12px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
+.legend,.hint{gap:7px;font-size:12px;color:#93accb}.legend{font-size:13px;color:#adbed7}
+.legend i{margin-left:10px;color:#2de4b4}.legend i:first-child{margin:0}.legend i:nth-child(2){color:#ffb34d}.legend i:nth-child(3){color:#ff5968}
+.scene.open{position:fixed;inset:3vh 3vw;z-index:30;box-shadow:0 0 0 100vmax #020813e8;min-height:0}
+.risk{display:flex;flex-direction:column}.risk .panelHead{padding-bottom:0}.risk .minor{font-size:14px}
+.gauge{text-align:center;display:flex;align-items:center;justify-content:center;padding:3px 0 9px;flex:1;background:radial-gradient(ellipse at 50% 61%,#203e5f53,transparent 61%)}
+.gauge svg{width:min(90%,29vh,300px);height:auto;min-width:215px;max-height:184px}
+.riskValues{padding:0 22px}.riskValues>div,.pairs>div{display:flex;justify-content:space-between;align-items:center;min-height:clamp(37px,4.4vh,50px);border-top:1px solid #20324c;gap:10px}
+.riskValues span,.pairs span{color:#a9bdd6;display:flex;align-items:center;gap:9px;font-size:14px}.riskValues span .ic{color:var(--tone)}.riskValues b{font-size:18px;font-weight:500}.riskValues em{font-size:13px}
+.aiFoot{padding:12px 21px 19px}.aiFoot button{width:100%}
+.trend{padding-bottom:17px}.trendTabs{display:flex;align-items:center;gap:16px;margin:0 22px 7px;flex-wrap:wrap}.trendTabs button{background:none;border:none;min-height:26px;padding:0;font-size:13px;color:#839bbb;gap:6px}.trendTabs button:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.trendTabs .cur{color:#6dbaff}.trendTabs small{margin-left:auto;color:var(--muted)}
+.chart{position:relative;margin:0 17px;overflow:hidden}.chart svg{width:100%;height:100%}.chart text{font-size:13px;fill:#8ca5c2;font-family:Bahnschrift,"Microsoft YaHei",sans-serif}.chart output{position:absolute;display:none;pointer-events:none;background:#071329ee;border:1px solid #356195;border-radius:5px;padding:5px 10px;color:white;font-size:13px;top:5px}
+.eventList{padding:0 19px 13px}.event{display:grid;gap:0 10px;grid-template-columns:30px minmax(0,1fr) auto;grid-template-rows:auto auto;padding:7px 0;border:none;border-radius:0;border-top:1px solid #1d2f49;width:100%;background:none;text-align:left}.event:first-child{border-top:0}.event>span{grid-row:1/3;width:29px;height:29px;border-radius:8px}.event b{font-size:14px;font-weight:500;color:#dbeaff;text-overflow:ellipsis;overflow:hidden}.event small{grid-row:2;grid-column:2/4;color:#829aba;overflow:hidden;text-overflow:ellipsis;font-size:12px}.event time{color:#8aa4c5;margin-left:auto}
+#toast{position:fixed;z-index:99;left:50%;bottom:36px;transform:translate(-50%,20px);color:#e5f4ff;background:#153a61;padding:10px 23px;border:1px solid #31659a;box-shadow:0 6px 25px #0007;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;font-size:14px;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+
+.intro{justify-content:space-between;gap:16px;min-height:54px}.intro h2{font-size:18px}.intro p,.note,.dialogBody p,.blank p{color:#96adca;font-size:14px;line-height:1.8}
+.intro p{margin-top:3px}.note{margin:8px 0;color:var(--tone,#9eb5cf)}.intro .tools{flex-shrink:0;max-width:100%}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.side{grid-template-columns:minmax(305px,1fr) minmax(0,1.95fr)}
+.tag{display:inline-flex;align-items:center;padding:3px 10px;background:color-mix(in srgb,var(--tone) 12%,transparent);border-radius:6px;font-size:13px;white-space:nowrap;font-weight:500}
+.pairs{padding:0 21px 20px}.pairs>div{min-height:46px}.pairs b{font-size:15px;font-weight:500;text-align:right;word-break:break-word}
+.content,.form{padding:8px 20px 19px}.form{display:grid;gap:14px}.form label{display:grid;gap:7px;font-size:14px;color:#a9c0dd;min-width:0}.form label select,.form label textarea{color:#e5efff;min-width:0;width:100%}.form textarea{resize:vertical}
+.formRow{display:flex;gap:12px}.formRow>*{flex:1;min-width:92px}.actions,.filters,.sensorStrip,.readTop{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.actions{margin-top:9px}.form .actions button{flex:1}.actions small{color:#8db5db}
+.alert{margin:12px var(--pad) 0;padding:7px 13px;gap:11px;border-radius:8px;font-size:14px;background:color-mix(in srgb,var(--tone) 11%,#101d32);border:1px solid color-mix(in srgb,var(--tone) 29%,transparent)}.alert button{margin-left:auto;color:inherit}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}.statBox{padding:16px 20px;display:grid;gap:4px}.statBox small{font-size:14px;color:#9eb6d3}.statBox b{font-size:27px;color:#e2efff}
+.scroll{overflow:auto;max-height:70vh;scrollbar-width:thin}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:14px;color:#c2d5ec}
+thead{background:#162844;color:#8db4d9;position:sticky;top:0;z-index:1}td,th{padding:12px 17px;font-weight:400;border-bottom:1px solid #20324b}tbody tr:last-child td{border:0}tbody tr:hover{background:#14233b}td button.minor{color:#65b4ff}.wrap{min-width:122px;max-width:290px;white-space:normal;overflow-wrap:anywhere}
+.empty{padding:56px 18px;text-align:center;color:var(--muted);font-size:14px}
+.blank{min-height:285px;display:flex;gap:15px;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:19px}.blank>svg{color:#34dcb9}
+.rules p{padding:12px 0;border-bottom:1px solid var(--border);color:#b7cbe6;font-size:15px}.rules p:last-child{border:none;color:var(--muted);font-size:14px}.rules .tag{margin-right:12px}
+.lab .actions{margin:0 0 16px}.rangeRow{display:grid;grid-template-columns:105px minmax(0,1fr) 80px;align-items:center;gap:12px;min-height:55px;color:#acc4df;font-size:14px}.rangeRow b{text-align:right;font-weight:500;color:#e8f5ff}
+.check{display:flex;align-items:center;gap:9px;color:#b3c8e4;font-size:14px}.check input{width:16px;accent-color:#2783ff}
+.bars>div{height:32px;display:grid;align-items:center;gap:7px;grid-template-columns:104px 1fr 57px;color:#a7bdd7;font-size:14px}.bars div div{height:6px;background:#223d5a;border-radius:6px;overflow:hidden}.bars i{display:block;height:100%;border-radius:6px}.bars b{text-align:right;color:#d6eaff;font-weight:500}
+.histChart{padding-bottom:21px}.panelHead small{color:var(--muted)}.camera{position:relative;overflow:hidden;min-height:362px}.camera svg{width:100%;height:100%;position:absolute;inset:0}.camMeta,.camCaption{position:absolute;background:#081522c9;padding:7px 14px;font-size:14px;color:#daf2ff;border-radius:6px}.camMeta{top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.camCaption{left:12px;bottom:12px}.camList{display:grid;gap:8px}.camList button{justify-content:flex-start}
+.readTop{justify-content:space-between;padding:12px 0}.readTop span{font-size:15px;color:#b6cde9}
+.timeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.timeline>div{display:grid;gap:4px;text-align:center;padding:10px 4px;background:#142643;border-top:2px solid #314867;color:#90accc;font-size:14px;border-radius:4px}.timeline>div.done{border-color:#36d6af;color:#72eacc;background:#10323f}.sensorStrip{margin:15px 0 4px;gap:12px 26px}.sensorStrip span{font-size:14px;color:var(--muted)}.sensorStrip b{color:#e1f1ff;font-weight:500;margin-left:4px}
+dialog{width:min(92vw,535px);background:#101f36;border:1px solid #375483;color:var(--white);border-radius:14px;padding:0;box-shadow:0 20px 80px #0009;max-height:90dvh;scrollbar-width:thin}dialog::backdrop{background:#03091cc9;backdrop-filter:blur(3px)}dialog .panelHead{border-bottom:1px solid var(--border);position:sticky;top:0;background:#101f36}.dialogBody{padding:10px 20px 20px}.dialogBody .pairs,.content .pairs{padding:0}.dialogBody .pairs>div{min-height:36px}.dialogBody .pairs>div:first-child{border:0}.dialogBody .actions{justify-content:flex-end;margin-top:18px}.dialogBody p{margin:9px 0}
+@media(min-width:801px) and (max-width:1200px){.intro{flex-wrap:wrap}.intro .tools{justify-content:flex-start}}
+
+
+@media(min-width:1690px){:root{--rail:224px;--gap:22px;--pad:30px}.panelHead{padding:19px 24px 14px}.event{padding:10px 0}.trend .chart{height:198px!important}.metric{padding:18px 26px}.tileIcon{width:50px;height:50px}.metricText small{font-size:15px}}
+@media(max-height:835px) and (min-width:900px){.brand{min-height:72px}nav small{padding-top:14px;padding-bottom:6px}nav button{min-height:38px;margin-bottom:3px}.railFoot{padding:12px 4px}header{min-height:65px}#main{padding-top:16px}.metric{height:91px}.scene{min-height:407px}.riskValues>div{min-height:36px}.event{padding:6px 0}.panelHead{padding-top:12px;min-height:51px}.aiFoot{padding-bottom:13px}}
+@media(max-width:1320px){:root{--rail:184px;--gap:15px;--pad:20px}.brand{padding:0 14px}.metric{padding:12px 16px;gap:12px}.spark{width:24%;right:10px}.panelHead{padding-left:16px;padding-right:16px}.tools{gap:7px}.headR,.headL{gap:14px}.metricText b{font-size:31px}.hint{font-size:12px}.riskValues{padding:0 17px}.grid{grid-template-columns:minmax(0,1.8fr) minmax(309px,1fr)}}
+@media(max-width:1140px){.spark{display:none}#clock span{display:none}:root{--gap:13px;--pad:16px;--rail:173px}.brand{padding:0 14px;gap:7px;font-size:19px}.brand small{font-size:12px;letter-spacing:.5px}.brand svg{width:35px}nav{padding:0 10px 10px}.metric{gap:11px;padding-left:14px}.tileIcon{width:40px;height:40px}.hint{display:none}.panelHead h2{font-size:16px}.seg button{padding:3px 9px}#floorRail{left:12px}.stageFoot{left:16px}.zoom{right:12px}.grid{grid-template-columns:minmax(0,1.6fr) minmax(286px,1fr)}.grid.side{grid-template-columns:minmax(255px,1fr) minmax(0,1.65fr)}}
+@media(max-width:995px){:root{--rail:0px}.menu{display:flex;padding:4px}.headL,.headR{gap:9px}#sidebar{width:195px;transform:translateX(-110%);transition:.2s}body.navOpen #sidebar{transform:none}body.navOpen #shade{position:fixed;inset:0;background:#010615ad;z-index:10}h1{font-size:20px}header{min-height:64px;padding:10px 16px}#main{padding-top:16px}.metric{height:91px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}#clock span{display:none}.panelHead{padding-left:14px;padding-right:14px}.grid.side{grid-template-columns:minmax(250px,1fr) minmax(0,1.66fr)}}
+@media(max-width:800px){.grid,.grid.two,.grid.side{grid-template-columns:minmax(0,1fr)}.scene.large{min-height:460px}.spark{display:block}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{flex-wrap:wrap}.intro .tools{justify-content:flex-start}.headL #headplace{display:none}.hint{display:flex}.risk{display:grid;grid-template-columns:1fr 1fr;align-items:center}.risk .panelHead{grid-column:1/-1}.risk .gauge{grid-row:2/4}.risk .gauge svg{min-width:150px}.riskValues{padding-top:8px}.riskValues>div{min-height:34px}.aiFoot{padding:8px 15px 16px}.riskValues>div:first-child{border:0}.eventList{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.event:nth-child(2){border:0}.grid .scene{order:-1}.panelHead{flex-wrap:wrap}.scene .panelHead{flex-wrap:nowrap}.metric{height:84px}#main{padding-top:12px}.brand{min-height:70px}nav button{min-height:37px}nav small{padding-top:12px;padding-bottom:8px}}
+@media(max-width:590px){:root{--gap:11px;--pad:12px}header{padding:9px 11px;min-height:60px}.headL{gap:5px}h1{font-size:17px;letter-spacing:.3px}.headR{gap:12px}#full,#clock{display:none}#enter{font-size:13px;min-height:33px;padding:5px 10px}.status{font-size:12px;gap:5px}.metric{padding:10px 12px;gap:10px;height:79px}.metricText{gap:5px}.metricText small{font-size:13px}.metricText b{font-size:26px}.metricText em{font-size:13px}.tileIcon{width:34px;height:36px;border-radius:9px}.tileIcon .ic{width:20px}.spark{width:20%;height:23px;bottom:14px}.scene,.scene.large{min-height:370px;height:clamp(370px,80vw,480px)}.panelHead{min-height:47px;padding:12px 13px 8px}.panelHead h2{font-size:15px;gap:6px}.stage{min-height:0}.scene .panelHead{gap:4px;padding-left:12px;padding-right:10px}.scene .panelHead h2 .ic{display:none}.scene .tools{gap:4px}.scene .tools button.sq{height:28px;width:28px;min-height:28px}.seg button{font-size:12px;padding:3px 7px;min-height:23px}.seg{gap:0;padding:2px}.hint{display:none}#floorRail{left:9px;gap:4px}#floorRail button{min-height:24px;height:25px;width:33px;font-size:12px}.zoom{right:9px;bottom:13px;flex-direction:row}.stageFoot{left:13px;bottom:14px}.zoom button{width:28px;min-height:26px;height:28px}.risk{grid-template-columns:44% 56%}.riskValues{padding:5px 12px}.riskValues span{font-size:13px;gap:3px}.riskValues b{font-size:15px}.riskValues em{font-size:12px}.riskValues div{gap:4px}.risk .gauge{grid-row:auto}.aiFoot{grid-column:1/-1}.gauge svg{width:100%}.trendTabs{gap:10px;margin:0 13px 4px}.trendTabs small{display:none}.trendTabs button{font-size:12px}.chart{margin:0 9px}.chart text{font-size:12px}.eventList{display:block;padding:0 13px 12px}.event:nth-child(2){border-top:1px solid #1d2f49}.intro h2{font-size:16px}footer span{display:block;margin:3px auto}.pairs{padding:0 14px 14px}.form,.content{padding:7px 14px 14px}.dialogBody{padding:12px}.grid .formRow{flex-wrap:wrap}.scene.open{height:auto;min-height:0;inset:1vh 2vw}.statBox{padding:12px}.stats .statBox b{font-size:21px}.stats{gap:8px}.stats .statBox small{font-size:12px}.tools button,.tools select{font-size:13px}.actions{flex-wrap:wrap}.intro{gap:10px}.scroll table{font-size:13px}td,th{padding:11px}.panel .timeline{grid-template-columns:repeat(3,1fr)}.grid .camera{min-height:235px}.alert{flex-wrap:wrap}.tableHead{flex-wrap:wrap}.lab .rangeRow{grid-template-columns:100px 1fr 65px}#navAlarm{flex-shrink:1}.scene .panelHead h2{font-size:14px}}
+@media(max-width:410px){.spark{display:none}.riskValues span svg{display:none}.risk .gauge svg{min-width:118px}.scene .panelHead h2{letter-spacing:0}.scene .seg button{padding:3px 5px}.metric{padding:9px}.scene .tools{gap:3px}.status{font-size:12px}.headR{gap:7px}#enter{padding:5px 7px}#enter svg{display:none}.stats{grid-template-columns:1fr 1fr!important}.stageFoot{left:9px}.legend{font-size:12px;gap:5px}.brand small{margin-top:0}}
+@media(max-width:355px){#sys,.scene .tools button[data-act=expand]{display:none}.tileIcon{width:31px}.metric{gap:6px}.riskValues{padding:5px 9px}.trendTabs{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style></head>
+<body>
+<div class="layout">
+<div id="shade" data-act="menu"></div>
+<aside id="sidebar">
+<div class="brand"><svg width="44" height="48" viewBox="0 0 46 50" fill="none"><defs><linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65efff"/><stop offset=".52" stop-color="#2494ff"/><stop offset="1" stop-color="#1753fa"/></linearGradient></defs><path fill="url(#shield)" d="M23 1L44 9V23C44 36 33 44 23 49C13 44 2 36 2 23V9Z"/><path d="M23 6.2L39.5 12.4V22C39.5 32.3 31.3 39.1 23 43.7C14.7 39.1 6.5 32.3 6.5 22V12.4Z" fill="#092042"/><path d="M26 10L12 27H21L19 40L34 21H25Z" fill="url(#shield)"/></svg><div>泊安智控<small>充电安全监测平台</small></div></div>
+<nav id="nav" aria-label="主导航"></nav>
+<div class="railFoot"><span id="simIcon"></span><div><strong>教学模拟模式</strong><small>未接入真实设备</small></div></div>
+</aside>
+<main><header><div class="headL"><button class="menu" data-act="menu" id="menu" aria-label="显示导航"></button><h1 id="heading"></h1><span id="headplace"></span></div><div class="headR"><span id="sys"></span><div id="clock"></div><button id="full" class="sq" data-act="full" title="全屏显示" aria-label="全屏显示"></button><button class="primary" id="enter" data-nav="drill"></button></div></header>
+<div id="notice"></div><div id="main"></div>
+<footer>泊安智控 <i></i> 地下车库充电安全安全教学原型 <span>所有数据均为模拟，不能用于真实报警、联动或疏散指挥。</span></footer></main>
+</div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+'use strict';
+// 仅使用浏览器本地的合成数据，无网络或真实硬件接口。
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), pad=x=>String(x).padStart(2,'0');
+const stamp=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+const fmt=x=>Number(x).toFixed(1),zone=f=>'ABCD'[f-1]+' 区',roomName=(f,r)=>'ABCD'[f-1]+pad(r),roomID=(f,r)=>roomName(f,r)+' 车位',today=()=>stamp().slice(0,10);
+function download(filename,str,type='text/plain'){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([str],{type:type+';charset=utf-8'}));a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+function csv(name,rows){
+ const quote=n=>{let s=String(n);if(typeof n!=='number'&&!/^-?[0-9]+\.?[0-9]*$/.test(s)&&/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ download(name+'.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv')
+}
+const icons={"LayoutDashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","Boxes":"<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>","Siren":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","FireExtinguisher":"<path d=\"M15 6.5V3a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.5\"/><path d=\"M9 18h8\"/><path d=\"M18 3h-3\"/><path d=\"M11 3a6 6 0 0 0-6 6v11\"/><path d=\"M5 13h4\"/><path d=\"M17 10a4 4 0 0 0-8 0v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2Z\"/>","Zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>","Cctv":"<path d=\"M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97\"/><path d=\"M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z\"/><path d=\"M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15\"/><path d=\"M2 21v-4\"/><path d=\"M7 9h.01\"/>","BrainCircuit":"<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\"/><path d=\"M9 13a4.5 4.5 0 0 0 3-4\"/><path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\"/><path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\"/><path d=\"M6 18a4 4 0 0 1-1.967-.516\"/><path d=\"M12 13h4\"/><path d=\"M12 18h6a2 2 0 0 1 2 2v1\"/><path d=\"M12 8h8\"/><path d=\"M16 8V5a2 2 0 0 1 2-2\"/><circle cx=\"16\" cy=\"13\" r=\".5\"/><circle cx=\"18\" cy=\"3\" r=\".5\"/><circle cx=\"20\" cy=\"21\" r=\".5\"/><circle cx=\"20\" cy=\"8\" r=\".5\"/>","Route":"<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","ChartNoAxesCombined":"<path d=\"M12 16v5\"/><path d=\"M16 14v7\"/><path d=\"M20 10v11\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18v3\"/><path d=\"M8 14v7\"/>","PlayCircle":"<path d=\"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","MapPin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","CirclePlay":"<path d=\"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","Radio":"<path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\"/><path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\"/><path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\"/><path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","RadioTower":"<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\"/><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\"/><circle cx=\"12\" cy=\"9\" r=\"2\"/><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\"/><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\"/><path d=\"M9.5 18h5\"/><path d=\"m8 22 4-11 4 11\"/>","BatteryCharging":"<path d=\"m11 7-3 5h4l-3 5\"/><path d=\"M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935\"/><path d=\"M22 14v-4\"/><path d=\"M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936\"/>","BellRing":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M22 8c0-2.3-.8-4.3-2-6\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/><path d=\"M4 2C2.8 3.7 2 5.7 2 8\"/>","ClipboardList":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","RotateCcw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","Expand":"<path d=\"m15 15 6 6\"/><path d=\"m15 9 6-6\"/><path d=\"M21 16v5h-5\"/><path d=\"M21 8V3h-5\"/><path d=\"M3 16v5h5\"/><path d=\"m3 21 6-6\"/><path d=\"M3 8V3h5\"/><path d=\"M9 9 3 3\"/>","Box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Minus":"<path d=\"M5 12h14\"/>","Mouse":"<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/>","CloudFog":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 17H7\"/><path d=\"M17 21H9\"/>","Thermometer":"<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>","Wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/>","ScanSearch":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"m16 16-1.9-1.9\"/>","CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","Database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>","ChartSpline":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","SlidersHorizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","CheckCheck":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","Pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","Square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/>","Timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>"};
+const ico=(name,size=19)=>`<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`;
+const range=(lo,hi,v,s=1,id='range')=>`<input type="range" id="${id}" min="${lo}" max="${hi}" value="${v}" step="${s}">`;
+const options=(items,v)=>items.map(pair=>{let [k,n]=Array.isArray(pair)?pair:[pair,pair];return `<option value="${escapeHTML(k)}" ${k==v?'selected':''}>${escapeHTML(n)}</option>`}).join('');
+const floors=seq(4,i=>[i+1,zone(i+1)]),rooms=f=>seq(12,i=>[i+1,roomID(f,i+1)]);
+const weights=[-4.007296,1.764467,1.762886,1.74972,2.888916,4.419022],cut=35;
+const units=['','°C','ppm','°C','mA'],features=['烟雾指数','充电枪温度','一氧化碳','10 秒温差','剩余电流'];
+function assess(x){
+ if(!x.every(Number.isFinite))return {score:null,level:'数据缺失',color:'orange',reason:'暂停计算，请核对传感器状态。',terms:[]};
+ const terms=[x[0]/40,(x[1]-30)/30,x[2]/25,x[3]/5,x[4]/25].map((v,i)=>v*weights[i+1]);
+ const score=100/(1+Math.exp(-terms.reduce((a,b)=>a+b,weights[0])));
+ const rank=score>=75?3:score>=50?2:score>=cut?1:0;
+ const level=['低风险','需关注','预警','高风险'][rank];
+ return {score,level,rank,terms,color:['green','yellow','orange','red'][rank],reason:rank?features[terms.indexOf(Math.max(...terms))]+'贡献最大，请核对相邻点位及现场反馈。':'分数低于筛查线，请结合单项读数继续观察。'}
+}
+const scenarios=['充电枪过热','车辆附近烟气异常','剩余电流异常','扬尘干扰对照','线缆发热伴烟'];
+const kinds={SD:'烟雾探测器',TD:'枪温传感器',CO:'一氧化碳传感器',EL:'交流充电桩',RC:'剩余电流监测',FE:'灭火器',CAM:'公共区摄像头',SP:'喷淋反馈',EX:'排烟反馈'};
+const devices=f=>Object.entries(kinds).flatMap(([k,n],i)=>seq([12,12,12,12,12,4,2,1,1][i],j=>({id:k+'-'+roomName(f,j+1),kind:k,name:n,f,r:j+1,pos:i<5?roomID(f,j+1):i===5?['西出口','西车道','东车道','东出口'][j]:i===6?['西车道','东车道'][j]:'公共区'})));
+const allDevices=floors.flatMap(([f])=>devices(f));
+const norm=x=>Math.round(x*10)/10;
+function occupied(f,r){return ((r+f*3)%5!==0&&(r+f)%7!==0)||active()&&f==drill.f&&r==drill.r}
+function countChargers(){return floors.reduce((t,[f])=>t+seq(12,i=>electrical(f,i+1)[0]>0?1:0).filter(Boolean).length,0)}
+function baseline(f,r,t=0){
+ const b=f*12+r,a=Math.sin(t*.36+b*1.4),c=Math.cos(t*.28+b*.67);
+ return [norm(8.2+2.6*a+(b%5)*.55),norm((occupied(f,r)?36:25)+2.9*c+(f%4)*.6),norm(3.2+.8*a+((r+2*f)%4)*.45),norm(.3*c),norm(2.7+.7*a+.6*(r%3))];
+}
+const emptyDrill=()=>({kind:0,f:1,r:3,intensity:3,speed:2,t:0,status:'ready',ack:null,id:'',start:''});
+let drill=emptyDrill(),floor=1,room=3,view='whole',page='home',angle=-.43,tilt=.59,zoom=1,evacSide='none',chartMetric=1,chartDays=1,camSide=1;
+const active=()=>['live','paused'].includes(drill.status);
+function sim(t,d=drill){
+ const q=[7,36,4,0,3],s=.55+.15*d.intensity;
+ function frame(t){
+  let ramp=(a,b)=>clamp((t-a)/(b-a),0,1);
+  let decay=1-.97*ramp(48,72),y=[
+    [10*ramp(14,40),40*ramp(5,39),4*ramp(18,44),3*ramp(11,38)],
+    [52*ramp(5,34),5*ramp(18,45),43*ramp(8,40),2*ramp(9,41)],
+    [0,3*ramp(12,40),0,33*ramp(5,32)],
+    [33*ramp(5,18)*(1-ramp(18,41)),0,0,0],
+    [47*ramp(8,36),27*ramp(7,38),29*ramp(11,41),8*ramp(9,41)]
+  ][d.kind];
+  return y.map((v,i)=>norm(clamp(q[[0,1,2,4][i]]+s*v*decay,0,100)))
+ }
+ const x=frame(t);x.splice(3,0,norm(x[1]-frame(Math.max(0,t-10))[1]));return x
+}
+function reading(f=floor,r=room){return active()&&f==drill.f&&r==drill.r?sim(drill.t):baseline(f,r,Math.floor(Date.now()/8000)%360)}
+function timeline(d){
+ let rows=seq(Math.floor(d.t)+1,i=>{let x=sim(i,d);return {i,x,...assess(x)}})
+ let first=(th,n=1)=>rows.find(o=>o.i>=n-1 && rows.slice(o.i-n+1,o.i+1).every(z=>z.score>=th))?.i??null;
+ let watch=first(cut),warn=first(50,3),alarm=first(75,2),peak=rows.reduce((a,b)=>a.score>=b.score?a:b);
+ return {rows,watch,warn,alarm,peak,evac:alarm==null?null:alarm+6,link:alarm==null?null:alarm+12}
+}
+let lastKey='',lastPlan=null;
+function plan(){const key=[drill.t,drill.intensity,drill.kind].join('/');if(key!==lastKey){lastKey=key;lastPlan=timeline(drill)}return lastPlan}
+const triggered=()=>active()&&plan().alarm!=null;
+const linked=()=>triggered()&&drill.t>=plan().link, guiding=()=>triggered()&&drill.t>=plan().evac;
+function phase(){
+ if(drill.status==='ready')return '等待开始';
+ if(drill.status==='done')return '演练结束';
+ let p=plan();
+ if(drill.t>=58)return '恢复观察';
+ if(linked())return '联动反馈';
+ if(guiding())return '疏散演示';
+ if(triggered())return '模拟报警';
+ if(p.warn!==null)return '连续预警';
+ if(p.watch!==null)return '风险关注';
+ return drill.t<5?'基线采样':'变化监测'
+}
+const dbKey='boan.ev.v1';
+let cache={inspections:[],reports:[]},volatile=false;
+try{const read=JSON.parse(localStorage.getItem(dbKey));if(Array.isArray(read?.reports)&&Array.isArray(read?.inspections))cache=read}catch{volatile=true}
+function persist(){try{localStorage.setItem(dbKey,JSON.stringify(cache))}catch{volatile=true;toast('浏览器未提供存储空间，请导出记录。')}}
+const when=t=> t===null?'未触发':t+' s';
+function endDrill(){
+ if(!active())return;
+ const p=plan(),d={...drill}, {watch,warn,alarm,peak}=p;
+ cache.reports.unshift({...d,status:d.t<72?'提前结束':'完成',finish:stamp(),watch,warn,alarm,peak:peak.score,peakAt:peak.i,link:linked()?p.link:null,evac:guiding()?p.evac:null,side:evacSide});
+ persist();drill.status='done'
+}
+function historyData(){
+ let end=new Date();end.setMinutes(0,0,0);
+ const list=[];
+ for(let j=167;j>=0;j--){
+  let date=new Date(end.getTime()-3600000*j),at=stamp(date),h=date.getHours(),t=Math.floor(date.getTime()/3600000);
+  for(let f=1;f<=4;f++)for(let r=1;r<=12;r++){
+   let x=baseline(f,r,t*3);
+   x[1]=norm(x[1]+2.8*Math.sin((h-9)*Math.PI/12));
+   x[0]=norm(x[0]+1.8*Math.cos((h-7)*Math.PI/6));
+   x[2]=norm(x[2]+.9*Math.cos((h-9)*Math.PI/6));
+   list.push({at,f,r,x})
+  }
+ }
+ return list;
+}
+const hist=historyData();
+function electrical(f,r){
+ const v=active()&&f==drill.f&&r==drill.r;
+ const a=occupied(f,r)&&!(v&&triggered())?norm(18+12*Math.abs(Math.sin(r*f))):0;
+ return [a,norm(219+2*Math.sin(r*1.7+f)),norm(a*(219+2*Math.sin(r*1.7+f))/1000)]
+}
+function recordEvent(name){return cache.inspections.find(e=>e.id===name)}
+function reportRows(d){return [['演练编号',d.id],['情景',scenarios[d.kind]],['位置',roomID(d.f,d.r)],['强度',d.intensity],['速度',d.speed+'×'],['开始时间',d.start],['结束时间',d.finish],['状态',d.status],['模拟时长',d.t+' s'],['峰值',fmt(d.peak)+' 分 / '+d.peakAt+' s'],['首次关注',when(d.watch)],['连续预警',when(d.warn)],['模拟报警',when(d.alarm)],['人工签收',when(d.ack)],['疏散演示',when(d.evac)],['联动反馈',when(d.link)],['封闭出口',({none:'无',west:'西侧',east:'东侧'})[d.side]],['数据说明','教学合成数据，不连接消防设备。']]}
+
+
+// 车库三维正交投影。各分区、车位、车辆与充电设备按坐标实时绘制。
+let hit=[],dragState=null,sceneRO,marked=[],hoverFloor=0;
+function renderScene(){
+ const cv=$('#building');if(!cv||cv.clientWidth<4)return;
+ let g=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,D=Math.min(2,devicePixelRatio*1.25);
+ if(cv.width!=Math.round(W*D)||cv.height!=Math.round(H*D)){cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+ const single=view==='single',split=view==='split',cs=Math.cos(angle),sn=Math.sin(angle),ee=split?1.48:single?.86:tilt,u=Math.sin(ee),v=Math.cos(ee),dy=split?3.65:2.35;
+ const rx=single?59:28.4,ry=single?44:20.5;
+ const width=Math.abs(cs)*rx+Math.abs(sn)*ry,depth=Math.abs(cs)*ry+Math.abs(sn)*rx;
+ let k=Math.min((W-(W<510?48:86))/width,(H-(W<460?51:46))/(depth*u+4.7*v))*zoom;
+ k=Math.max(k,1);
+ const cx=W/2+(W<510?14:7),cy=H/2+1.26*v*k-8;
+ const P=(x,y,z)=>[cx+(x*cs-y*sn)*k,cy+((x*sn+y*cs)*u-z*v)*k];
+ let project=(points)=>points.map(p=>P(...p));
+ function path(ps,fill,stroke,w=1){
+   g.beginPath();ps.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));
+   if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+   if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+ }
+ const shape=(p,f,l,w)=>path(project(p),f,l,w),ln=(a,b,c,w=1)=>shape([a,b],null,c,w);
+ const tile=(x,y,z,a,b,f,s,w=.7)=>shape([[x,y,z],[x+a,y,z],[x+a,y+b,z],[x,y+b,z]],f,s,w);
+ const column=(x,y,z,a,b,h,top,front,side,stroke,sw=.6)=>{
+  let xx=sn>0?x+a:x,yy=cs>0?y+b:y;
+  shape([[xx,y,z],[xx,y+b,z],[xx,y+b,z+h],[xx,y,z+h]],side,stroke,sw);
+  shape([[x,yy,z],[x+a,yy,z],[x+a,yy,z+h],[x,yy,z+h]],front,stroke,sw);
+  tile(x,y,z+h,a,b,top,stroke,sw)
+ };
+ const glow=(x,y,r,c)=>{let gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)};
+ const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()};
+ const label=(x,y,t,sz,c,b='500')=>{g.save();g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.font=b+' '+sz+'px "Bahnschrift","Microsoft YaHei",sans-serif';g.fillText(t,x,y);g.restore()};
+ const grad=(a,b,c,d,colors)=>{let gr=g.createLinearGradient(a,b,c,d);colors.forEach((c,i)=>gr.addColorStop(i/(colors.length-1),c));return gr};
+ const rnd=(a)=>{let r=Math.sin(142.73*a+13.421)*253.159;return r-Math.floor(r)};
+ hit=[];marked=[];
+ const mark=(x,y,z,f,r,label)=>marked.push({pos:P(x,y,z),f,r,label});
+ for(let i=-80;i<=80;i+=2.5){
+  let c=i%10===0?'#3a8ccd30':'#3a8cca16';
+  ln([-100,i,-.4],[100,i,-.4],c,.68);ln([i,-100,-.4],[i,100,-.4],c,.68)
+ }
+ for(let i=-60;i<=60;i+=10)for(let j=-60;j<=60;j+=10){ln([i-.3,j,0],[i+.3,j,0],'#49bfff55');ln([i,j-.3,0],[i,j+.3,0],'#49bfff55')}
+ // 地面道路与周边建筑轮廓
+ if(!single){
+  for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++){
+    if(!x&&!y)continue;
+    tile(49*x-21,30*y-12,-.3,42,24,'#12396542','#23588877');
+    tile(49*x-17,30*y-10,-.2,34,20,'#10294b50','#29568440');
+    for(let i=0;i<2;i++)column(x*49-16+i*19,y*30-5,-.2,13,8,1.8+rnd(y*4+i+x)*3,'#19406c24','#16489813','#197bb915','#22649d4a')
+  }
+  for(let j=-1;j<=1;j+=2){ln([-80,j*12.5,-.1],[80,j*12.5,-.1],'#298ee970');ln([j*22,-50,-.1],[j*22,50,-.1],'#298ee970');
+   for(let i=-60;i<=60;i+=3){ln([i,j*15,0],[i+1.4,j*15,0],'#498ed963',1.1);ln([j*24.5,i,0],[j*24.5,i+1.4,0],'#498ed963',1.1)}
+  }
+ }
+ // 车道、车挡、立柱、两排充电桩和车辆
+ const act=active(),fire=triggered(),af=drill.f,ar=drill.r,hotNow=active()?assess(sim(drill.t)):null;
+ function billboard(a,b,text,fg,bg,sz=12){
+  g.font='600 '+sz+'px "Microsoft YaHei"';let w=g.measureText(text).width+16;
+  a=clamp(a,(W<500?45:61)+w/2,W-w/2-9);b=clamp(b,15,H-19);
+  g.beginPath();g.roundRect(a-w/2,b-10,w,21,4);g.fillStyle=bg;g.fill();g.strokeStyle=fg+'8e';g.lineWidth=1;g.stroke();
+  label(a,b+1,text,sz,fg,'600')
+ }
+ // 每辆车以车位为局部坐标原点。车辆前端朝向中央车道。
+ function car(x,y,z,dir,id,mini){
+  let colors=[['#167bdf','#6ec7ff','#0a3b74'],['#9ebad9','#f1fdff','#4f7898'],['#19a2aa','#58ebeb','#0d525e'],['#4176ae','#95b9e4','#294f7a'],['#b5cee4','#f5ffff','#61758c'],['#426be5','#74c0fd','#1e4e91']];
+  let [body,shine,dark]=colors[(id*7+Math.floor(id/3)+floor*2)%6],a=1.04;
+  let point=([i,j,h])=>[x+i,y+j*dir,z+h],face=(ps,c,s,w=.5)=>shape(ps.map(point),c,s,w),line=(p,q,c,w)=>ln(point(p),point(q),c,w);
+  tile(x-1.21,y-2.41,z,2.42,4.82,'#020b1dcc');
+  let contour=(w,l,h,off=0)=>[[-w+.22,-l+off,h],[w-.22,-l+off,h],[w,-l+.28+off,h],[w,l-.31+off,h],[w-.24,l+off,h],[-w+.24,l+off,h],[-w,l-.31+off,h],[-w,-l+.28+off,h]];
+  let low=contour(a,2.26,.18),mid=contour(a+.04,2.34,.58),belt=contour(a-.06,2.26,.95),glass=contour(a-.08,1.72,.97,-.19),roof=contour(.78,1.07,1.55,-.3);
+  const wrap=(p,q,c)=>{for(let i=0;i<8;i++){
+    let l=(i+1)%8;
+    if(sn*(p[i][0]+p[l][0])*(i===0||i===4?0:1)+cs*dir*(p[l][1]+p[i][1])*(i===2||i===6?0:1)<0)continue;
+    face([p[i],p[l],q[l],q[i]],c[i%4],dark)
+  }};
+  wrap(low,mid,[dark,dark,dark,body]);wrap(mid,belt,[body,body,body,shine]);
+  let side=sn>0?1:-1;
+  for(let yy of [-1.48,1.47]){
+   let [xx,bb]=P(...point([1.067*side,yy,.42]));
+   g.beginPath();g.ellipse(xx,bb,k*.36,k*.43,0,0,7);g.fillStyle='#071320';g.fill();g.lineWidth=.7;g.strokeStyle='#73a6d4';g.stroke();dot(xx,bb,k*.17,'#6687a4')
+  }
+  face(belt,body,shine);wrap(glass,roof,['#0a2843','#27678c','#0a2c48','#164d73']);
+  face(roof,shine,body);
+  face([[-.64,-1.13,1.56],[.64,-1.13,1.56],[.64,.35,1.56],[-.64,.35,1.56]],'#153751','#b4e5ff');
+  line([-.57,-1.09,1.59],[.57,.26,1.59],'#568baa',.7);
+  line([side*.95,0,1],[side*.77,-.12,1.55],body,1.4);
+  let d=cs*dir>0?1:-1;
+  for(let h of [-1,1]){
+   let color=d>0?'#cdffff':'#ff5f62';
+   line([h*.47,d*2.34,.77],[h*.85,d*2.28,.75],color,mini?1:1.9);
+   if(!mini)glow(...P(...point([h*.65,d*2.35,.78])),k*.63,color+'8a');
+   line([h*.96,.78,1.05],[h*1.2,.74,1.1],shine,1.8);
+  }
+  line([-.35,d*2.35,.54],[.35,d*2.35,.54],'#07293e',2)
+ }
+ function garage(f,ox,oy,mini){
+  const pos=r=>[ox+((r-1)%6-2.5)*3.75,oy+(r<=6?-5.55:5.55)];
+  const B=(x,y,z,w,l,h,...c)=>column(x+ox,y+oy,z,w,l,h,...c);
+  const T=(x,y,z,w,l,...c)=>tile(x+ox,y+oy,z,w,l,...c);
+  const L=(x,y,z,a,b,h,c,w)=>ln([x+ox,y+oy,z],[a+ox,b+oy,h],c,w);
+  const sg=cs>0?-1:1,fin=floor===f,sign=sn>0?1:-1;
+  glow(...P(ox,oy,-1),k*17,'#0a78ee69');
+  g.shadowColor='#137ffd';g.shadowBlur=12;
+  B(-14.2,-10.25,-1,28.4,20.5,.62,'#0d4880','#105497','#0a4584','#238afa',1.1);
+  B(-14,-10,-.41,28,20,.41,'#153c62','#1d7aba','#1568ac','#41bfff',1);
+  g.shadowBlur=0;
+  T(-13.65,-9.67,.01,27.3,19.34,'#15385c','#4586af');
+  // 青色双边灯带，车道虚线与方向标志
+  T(-13.8,-2.38,.02,27.6,4.76,'#1d4063','#6795bd');
+  for(let x=-13;x<13;x+=1.87)L(x,0,.03,x+.91,0,.03,'#96bde8',1.12);
+  for(let y of [-1.25,1.25])for(let x of [-9.4,0,9.4]){
+    let j=y>0?1:-1;
+    T(x-.78,y-.098,.032,1.56,.196,'#b9dfff');
+    shape([[x+.64*j+ox,y-.44+oy,.032],[x+1.48*j+ox,y+oy,.032],[x+.64*j+ox,y+.44+oy,.032]],'#bddfff')
+  }
+  const wallCol='#225791';
+  B(-13.9,sg>0?9.55:-9.95,0,27.8,.4,3.2,'#4faeef',wallCol,'#164675','#3b90d0');
+  B(sign>0?-13.9:13.5,-9.51,0,.44,19.02,2.75,'#459ae1','#204d79','#173d6b','#367bb0');
+  for(let h of [.65,1.05,2.9])L(-13.65,sg*9.51,h,13.65,sg*9.51,h,h<1?'#0c2d55':h>2?'#58c6fa':'#3187c5',2);
+  for(let j of [-1,1]){
+    L(j*13.43,-9.5,.1,j*13.43,9.5,.1,'#4cd4f8',1);
+    for(let z of [0,1,2,3,4])T(j*12.48-.6,-2+z*.85,.08,1.2,.4,'#749cc6');
+    for(let x=-3;x<=3;x++)L(x*3.75,j*2.6,.05,x*3.75,j*8.91,.05,'#83c4f7',1.2)
+  }
+  let order=seq(12,i=>i+1).sort((a,b)=>{let [x,y]=pos(a),[l,m]=pos(b);return sn*(x-l)+cs*(y-m)});
+  for(let r of order){
+    let [x,y]=pos(r),s=r>6?1:-1,charging=occupied(f,r),event=act&&af===f&&ar===r,sel=!mini&&room===r;
+    let color=event&&fire?'#ff7249':event&&hotNow.rank?'#ffc35d':charging?'#39ffd3':'#62baff';
+    tile(x-1.79,y-2.91,.07,3.58,5.82,event&&fire?'#953b35':sel?'#12616c':charging?'#14506a':'#173757',sel?color:'#69aad4',sel?1.6:.67);
+    tile(x-1.62,y-s*2.78-.065,.08,3.24,.13,color);
+    for(let j of [-1,1])column(x+j*.68-.34,y+s*2.24-.095,.1,.68,.19,.17,'#ffca68','#a77531','#7d663d');
+    const charger=()=>{
+     let cy=y+3.12*s;
+     column(x-.58,cy-.36,.12,1.16,.72,.17,'#4894c0','#16558b','#17385b','#6397bb');
+     column(x-.42,cy-.25,.31,.84,.50,1.93,'#beebf6','#8bb3d5','#346291','#b1e7ff');
+     column(x-.39,cy-.28,1.17,.78,.56,.82,'#204874','#0d3153','#155483');
+     column(x-.32,cy-.29,1.71,.64,.58,.18,color,color,color);
+     let pp=P(x,cy,1.79);glow(...pp,k*.85,color+'9a');
+     let ps=project([[x+.41,cy,1.63],[x+.95,cy,1.69],[x+1.08,cy-.4*s,.17],[x+.72,cy-.6*s,.35],[x+.63,cy-.61*s,.88]]);
+     g.beginPath();g.moveTo(...ps[0]);g.bezierCurveTo(...ps[1],...ps[2],...ps[3]);g.lineTo(...ps[4]);g.strokeStyle='#081729';g.lineWidth=Math.max(1,k*.105);g.stroke()
+    };
+    if(s===sg)charger();
+    if(charging)car(x,y,.13,-s,r,mini);
+    if(s!==sg)charger();
+    if(!mini){
+      if(!charging){let p=P(x,y,.1);label(...p,roomName(f,r),Math.max(10,k*.83),'#87cafa','600')}
+      hit.push({p:project([[x-1.86,y-3.5,.13],[x+1.86,y-3.5,.13],[x+1.86,y+3.5,.13],[x-1.86,y+3.5,.13]]),f,r})
+    }
+  }
+  for(let j of [-1,1])for(let i of [-1,1]){
+   let x=i*11.77,y=j*6.45;
+   B(x-.39,y-.44,0,.78,.88,3.58,'#75b9f1','#367cba','#265486','#62afff');
+   B(x-.411,y-.46,.8,.83,.93,.44,'#ffcb56','#edac3d','#d98725');
+   B(x-.411,y-.46,2.92,.83,.92,.15,'#91f8ff','#72c3ff','#619aff');
+   glow(...P(x+ox,y+oy,3.04),k*.85,'#44bbff97')
+  }
+  for(let x of [-7.5,0,7.5]){
+    B(x-.24,sg*9.39-.26,0,.48,.52,3.68,'#72bbef','#3075aa','#133d68','#4b92bf');
+    L(x-2.1,sg*9.33,3.1,x+2.1,sg*9.33,3.1,'#a2ebff',1.7);
+  }
+  if(mini){
+    let xy=P(ox,oy,2.25);
+    billboard(...xy,zone(f)+' · '+seq(12,j=>electrical(f,j+1)[0]>0).filter(Boolean).length+' 桩充电',act&&af==f&&fire?'#ff9775':fin?'#57ffdb':'#c7e9ff','#0a2643ee');
+    hit.push({f,p:project([[-14+ox,-10+oy,0],[14+ox,-10+oy,0],[14+ox,10+oy,0],[-14+ox,10+oy,0]])})
+  }else{
+   let xy=P(ox-sign*12.7,oy+sg*8.2,4.46);billboard(...xy,'B1 · '+zone(f),'#b5e9ff','#104382');
+   if((guiding()&&f===af)||page==='evac'){
+    let x=pos(page==='evac'?room:ar)[0],side=evacSide==='west'?1:evacSide==='east'?-1:x>0?1:-1;
+    g.setLineDash([k*.54,k*.21]);ln([x,.1,.2],[12.8*side,.1,.2],'#54ffc4',3.3);g.setLineDash([]);
+    billboard(...P(side*12.8,.1,1.27),side==1?'东出口':'西出口','#87ffcd','#0f5447')
+   }
+  }
+  if(act&&f==af){let [x,y]=pos(ar);mark(x,y,1.89,f,ar,roomName(f,ar))}
+  else if(!mini){
+   let [x,y]=pos(room);mark(x,y,1.86,f,room,roomName(f,room));
+   for(let r of [2,6,7,11]){
+    if(!occupied(f,r)||r===room)continue;
+    let [x,y]=pos(r);mark(x,y,1.69,f,r,'')
+   }
+  }
+ }
+ if(single){
+  let qs=floors.map(([f])=>[f,(f%2? -1:1)*15,(f<3?-1:1)*11.4]);qs.sort((a,b)=>sn*(a[1]-b[1])+cs*(a[2]-b[2]));for(let a of qs)garage(...a,true)
+ }else garage(floor,0,0,false);
+ for(let m of marked){
+  let [x,y]=m.pos,live=act&&m.f==af&&m.r==ar,c=live&&fire?'#ff6b48':live&&hotNow.rank?'#ffca5f':occupied(m.f,m.r)?'#40ffd5':'#72baff';
+  if(live&&drill.t>7&&drill.t<62&&drill.kind!==2){
+    const dust=drill.kind===3;
+    let size=k*clamp((drill.t-6)/12,.25,1.5)*clamp((60-drill.t)/13,0,1);
+    if(dust&&drill.t>41)size=0;
+    if(size>0){
+     if(!dust)glow(x,y,size*2.6,'#ff6600ba');
+     if(drill.kind!==0)for(let i=0;i<14;i++){
+      let t=(i/14+drill.t*.21)%1;
+      let xx=x+size*(Math.sin(t*5)+rnd(i)-.5)*.84;
+      dot(xx,y-t*size*4,size*(.25+t*.71),dust?'#d7b58157':'#aac2d74c');
+     }
+     if(drill.kind===4&&drill.t>=22)for(let i=0;i<8;i++){
+      let b=x+(rnd(i)-.5)*size*1.8;
+      path([[b-size*.34,y],[b+Math.sin(i+drill.t)*size*.2,y-size*(1+rnd(i+drill.t)*1.3)],[b+size*.26,y]],i%2?'#ff7627df':'#ffde5cbd')
+     }
+    }
+  }
+  let R=m.label?7:4;glow(x,y,16,c+'bb');dot(x,y,R,c+'40');g.beginPath();g.arc(x,y,R,0,7);g.strokeStyle=c;g.lineWidth=1;g.stroke();dot(x,y,R*.48,'#e7ffff');
+  if(m.label){
+    let side=x>W*.59?-1:1,tx=clamp(x+side*(W>540?63:37),75,W-56),ty=clamp(y-(W>550?48:37),16,H-19);
+    const title=m.label+' · '+(live&&fire?'模拟报警':live&&hotNow.rank?'预警':occupied(m.f,m.r)?'充电中':'空闲');
+    path([[x,y-6],[x,ty+10],[tx,ty+10]],null,c+'bd',1.2);
+    billboard(tx,ty,title,c,'#082337f5',12)
+  }
+ }
+}
+
+
+
+function sceneInit(){
+ if(sceneRO)sceneRO.disconnect();
+ const cv=$('#building');if(!cv)return;
+ sceneRO=new ResizeObserver(renderScene);sceneRO.observe(cv);
+ function find(e){
+  let {left,top}=cv.getBoundingClientRect(),x=e.clientX-left,y=e.clientY-top;
+  let m=marked.find(p=>Math.hypot(p.pos[0]-x,p.pos[1]-y)<14);if(m)return m;
+  return [...hit].reverse().find(({p})=>{let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let [a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside}return inside})
+ }
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dragState={x:e.clientX,y:e.clientY,a:angle,t:tilt,move:false}};
+ cv.onpointermove=e=>{let d=dragState;
+  if(d){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4){d.move=true;angle=d.a+(e.clientX-d.x)*.008;tilt=clamp(d.t+(e.clientY-d.y)*.004,.13,1.03);hoverFloor=0;renderScene()}}
+  else{let obj=find(e),f=obj?.f||0;cv.style.cursor=obj?'pointer':'grab';if(hoverFloor!==f){hoverFloor=f;renderScene()}}
+ };
+ cv.onpointerup=e=>{let d=dragState;dragState=null;if(d&&!d.move){let o=find(e);if(o){if(page==='drill'&&active()){toast('演练已锁定目标车位');return}floor=o.f;room=o.r||room;
+ if(page==='drill'){drill.f=floor;drill.r=room;drill.status='ready';drill.t=0}
+ if(!o.r){view="whole";zoom=1;draw();return}
+ if(['drill','space','evac'].includes(page))draw();renderScene();showRoom();refresh();if($('#trend'))$('#trend').innerHTML=homeChart()}}};
+ cv.onpointercancel=()=>dragState=null;
+ cv.onpointerleave=()=>{if(!dragState&&hoverFloor){hoverFloor=0;renderScene()}};
+ cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.6,2.4);renderScene()};
+ renderScene()
+}
+
+
+const nav=[
+ ['home','LayoutDashboard','综合总览'],['space','Boxes','三维车库'],['alarms','Siren','预警中心'],['facility','FireExtinguisher','消防设施'],['electric','Zap','充电监测'],['cam','Cctv','视频监控'],
+ ['ai','BrainCircuit','AI 风险分析'],['evac','Route','疏散应急'],['inspect','ClipboardCheck','巡检管理'],['history','ChartNoAxesCombined','历史数据'],['drill','PlayCircle','事故演练']
+];
+const nameFor=p=>nav.find(a=>a[0]==p)[2];
+const action=(k,t,ic='',cl='',extra='')=>`<button class="${cl}" data-act="${k}" ${extra}>${ic?ico(ic,17):''}${t}</button>`;
+const square=(k,ic,t)=>action(k,'',ic,'sq',`title="${t}" aria-label="${t}"`);
+const go=(k,t,ic='',cl='')=>`<button class="${cl}" data-nav="${k}">${ic?ico(ic,17):''}${t}</button>`;
+const tag=(s,c='green')=>`<span class="tag ${c}">${s}</span>`;
+const title=(t,b='',icon='')=>`<div class="panelHead"><h2>${icon?ico(icon,19):''}${t}</h2><div class="tools">${b}</div></div>`;
+const panel=(t,b,body,cl='',ic='')=>`<section class="panel ${cl}">${title(t,b,ic)}${body}</section>`;
+const seg=(key,items,selected)=>`<div class="seg">${items.map(([k,t])=>action(key+':'+k,t,'',k==selected?'on':'',`aria-pressed="${k==selected}"`)).join('')}</div>`;
+const select=(id,opts,v,label='')=>`<select id="${id}" aria-label="${label||id}">${options(opts,v)}</select>`;
+const detail=(rows)=>`<div class="pairs">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+const table=(hs,rows,cl='')=>`<div class="scroll ${cl}"><table><thead><tr>${hs.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map(s=>`<td>${s}</td>`).join('')}</tr>`).join(''):`<tr><td class="empty" colspan="${hs.length}">暂无符合条件的记录</td></tr>`}</tbody></table></div>`;
+const intro=(label,sub,buttons='')=>`<div class="intro"><div><h2>${label}</h2><p>${sub}</p></div><div class="tools">${buttons}</div></div>`;
+const locationControls=()=>select('floor',floors,floor,'选择分区')+select('room',rooms(floor),room,'选择车位');
+let toasting;
+function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toasting);toasting=setTimeout(()=>$('#toast').classList.remove('show'),2700)}
+function dialog(t,content){
+ $('#dlg').innerHTML=title(t,square('close','X','关闭'))+'<div class="dialogBody">'+content+'</div>';if(!$('#dlg').open)$('#dlg').showModal();
+}
+function constructNav(){
+ $('#nav').innerHTML=nav.map(([k,ic,txt],i)=>(i===0?'<small>实时监测</small>':i===6?'<small>分析与管理</small>':'')+`<button data-nav="${k}" ${page===k?'aria-current="page"':''}>${ico(ic,20)}${txt}${k==='alarms'?'<span id="navAlarm"></span>':''}</button>`).join('');
+ $('#heading').textContent=page==='home'?'综合监测总览':nameFor(page);
+ $('#headplace').innerHTML=ico('MapPin',16)+'地下车库 · B1 层';
+ $('#simIcon').innerHTML=ico('ShieldCheck',22);
+ $('#full').innerHTML=ico('Maximize',18);$('#menu').innerHTML=ico('Menu',21);
+ $('#enter').innerHTML=ico('CirclePlay',18)+(active()?'演练中':'事故演练');
+ $('#enter').style.display=page==='drill'?'none':'';
+}
+function tickHeader(){
+ let now=new Date(),s=stamp(now),act=active(),f=triggered();
+ $('#clock').innerHTML=`<span>${s.slice(0,10).replaceAll('-','.')}</span> ${s.slice(-8)}`;
+ $('#sys').innerHTML=`<span class="status ${f?'red':act?'orange':'green'}"><i></i>${f?'模拟报警':act?'演练中':window.innerWidth<780?'教学模拟':'系统正常'}</span>`;
+ $('#navAlarm').innerHTML=f&&!drill.ack?'<b>1</b>':'';
+ $('#notice').innerHTML=act&&page!=='drill'?`<div class="alert ${f?'red':'blue'}">${ico('Radio',17)}<span>${roomID(drill.f,drill.r)} · ${scenarios[drill.kind]} · ${phase()} · ${drill.t} s</span>${go('drill','查看演练','', 'minor')}</div>`:''
+}
+function spark(vals,c,i){
+ let pts=vals.map((v,j)=>[2+82*j/(vals.length-1),30-24*v]),line=pts.map(a=>a.join(',')).join(' ');
+ return `<svg class="spark" viewBox="0 0 88 34" preserveAspectRatio="none" aria-hidden="true" style="color:${c}"><defs><linearGradient id="s${i}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="2,34 ${line} 84,34" fill="url(#s${i})"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="84" cy="${pts.at(-1)[1]}" r="2.2" fill="currentColor"/></svg>`
+}
+function cards(){
+ const busy=triggered(),count=cache.inspections.filter(o=>o.result==='待整改'&&recordEvent(o.id)===o).length;
+ let rows=[['RadioTower','监测点位',allDevices.length,'个','blue','facility'],['BatteryCharging','充电中',countChargers(),' / 48','green','electric'],['BellRing','当前报警',busy?1:0,'条',busy?'red':'orange','alarms'],['ClipboardList','待整改隐患',count,'项','purple','inspect']];
+ return rows.map(([ic,n,v,u,c,nv],i)=>{
+  const lists=[[.2,.27,.25,.45,.35,.61,.49,.48,.74,.6,.64,.94],[.47,.48,.66,.6,.61,.48,.67,.6,.81,.77,.91,.88],[.18,.18,.21,.56,.21,.22,.26,.35,.22,.22,.2,busy?.86:.2],[.58,.63,.43,.52,.27,.22,.38,.29,.26,.42,.28,count?.55:.18]];
+  return `<button class="metric panel ${c}" data-nav="${nv}"><span class="tileIcon">${ico(ic,24)}</span><span class="metricText"><small>${n}</small><b class="num">${v}<em>${u}</em></b></span>${spark(lists[i],'var(--tone)',i)}</button>`
+ }).join('')
+}
+function scenePanel(large=false){
+ let sb=seg('view',[['whole','三维'],['split','俯视'],['single','全区']],view);
+ return `<section class="panel scene ${large?'large':''}">${title('三维车库监测',sb+square('resetCam','RotateCcw','复位视角')+square('expand','Expand','展开或收起模型'),'Box')}
+ <div class="stage"><canvas id="building" aria-label="地下车库三维模型。可拖动旋转、缩放和点击车位。也可使用分区按钮。"></canvas>
+ <div id="floorRail"></div>
+ <div class="zoom">${square('zoomIn','Plus','放大')+square('zoomOut','Minus','缩小')}</div>
+ <div class="stageFoot"><span class="legend"><i></i>正常 <i></i>预警 <i></i>报警</span><span class="hint">${ico('Mouse',14)} 拖动旋转 · 滚轮缩放 · 点击查看</span></div>
+ </div></section>`
+}
+function rail(){
+ if(!$('#floorRail'))return;
+ $('#floorRail').innerHTML=[...floors].map(([f,t])=>action('floor:'+f,t,'',(f==floor?'selected ':'')+(f==drill.f&&triggered()?'red':''))).join('');
+}
+function gauge(s,size=''){
+ let a=clamp(s.score??0,0,100),p=(theta,r)=>[130-Math.cos(theta*Math.PI/180)*r,118-Math.sin(theta*Math.PI/180)*r],d=(t,u,r)=>'M'+p(t,r).join(' ')+' A'+r+' '+r+' 0 0 1 '+p(u,r).join(' ');
+ let color=['#31e7ba','#ffcc59','#ff9543','#ff535c'];
+ return `<div class="gauge ${s.color} ${size}"><svg width="260" height="152" viewBox="0 0 260 152">
+ <defs><linearGradient id="riskArc"><stop stop-color="#28e6be"/><stop offset=".30" stop-color="#49dcb8"/><stop offset=".49" stop-color="#f4ce55"/><stop offset=".69" stop-color="#ff914f"/><stop offset="1" stop-color="#ff5666"/></linearGradient></defs>
+ <path d="${d(-6,186,99)}" stroke="url(#riskArc)" stroke-width="10" stroke-linecap="round" fill="none"/>
+ ${seq(41,i=>`<path d="M${p(-6+i*4.8,87).join(' ')} L${p(-6+i*4.8,i%5?83:78).join(' ')}" stroke="${i%5?'#4b637f':'#8ba0b4'}" stroke-width="1.5"/>`).join('')}
+ <circle cx="${p(a*1.92-6,99)[0]}" cy="${p(a*1.92-6,99)[1]}" r="7.3" fill="#122241" stroke="#fff" stroke-width="3"/>
+ <text x="130" y="100" fill="#f4fbff" font-size="53" font-weight="600" text-anchor="middle" class="num">${s.score==null?'–':Math.floor(a)}</text>
+ <text x="130" y="128" fill="currentColor" font-size="16" font-weight="bold" text-anchor="middle">${s.level}</text>
+ <g fill="#849bb6" font-size="12" text-anchor="middle"><text x="31" y="151">0</text><text x="229" y="151">100</text></g>
+ </svg></div>`
+}
+function riskPanel(){
+ let f=active()?drill.f:floor,r=active()?drill.r:room,x=reading(f,r),s=assess(x);
+ return title('AI 风险研判',action('focus',ico('MapPin',15)+roomID(f,r),'','minor'),'BrainCircuit')+
+ gauge(s)+`<div class="riskValues">${[1,4,2].map(i=>`<div><span class="${['blue','orange','green','orange','blue'][i]}">${ico(['CloudFog','Thermometer','Wind','Thermometer','Zap'][i],17)}${features[i]}</span><b class="num">${fmt(x[i])} <em>${units[i]}</em></b></div>`).join('')}</div>`+
+ `<div class="aiFoot">${go('ai','查看研判依据','ScanSearch','soft')}</div>`
+}
+function recentList(){
+ let base=[['系统自检完成','272 个点位通信正常','CircleCheck','green',4,'facility'],['车道巡检已记录','C 区西侧 · 示例记录','ClipboardCheck','blue',18,'inspect'],['供电回路采样完成','4 个分区数据已汇总','Zap','orange',31,'electric'],['历史数据已汇总','近 168 小时模拟样本','Database','purple',55,'history']];
+ const start=opened;
+ let data=base.map(([a,b,c,d,min,k])=>[a,b,c,d,stamp(new Date(start-min*60000)),k]);
+ for(let a of cache.inspections.slice(0,4))data.push(['巡检 · '+a.result,escapeHTML(a.id),'ClipboardCheck',a.result==='待整改'?'orange':'green',a.time,'inspect']);
+ for(let a of cache.reports.slice(0,4))data.push(['演练'+a.status,roomID(a.f,a.r)+' · '+scenarios[a.kind],'CirclePlay','blue',a.finish,'drill']);
+ if(active())data.push([phase(),roomID(drill.f,drill.r)+' · '+scenarios[drill.kind],'Siren',triggered()?'red':'orange',stamp(),'drill']);
+ return data.sort((a,b)=>b[4].localeCompare(a[4])).slice(0,4).map(([a,b,ic,c,t,k])=>`<button class="event ${c}" data-nav="${k}"><span>${ico(ic,16)}</span><b>${a}</b><small>${b}</small><time>${t.slice(11,16)}</time></button>`).join('')
+}
+function graph(data,ix,label,h=178){
+ if(!data.length)return '<div class="empty">暂无所选时段的数据</div>';
+ const series=data.map(d=>d.x[ix]),n=series.length,max=Math.max(...series),min=Math.min(...series),step=Math.max(.5,Math.ceil((max-min+.6)/4*2)/2),lo=Math.floor((max+min)/2-step*2),hi=Math.max(lo+4*step,Math.ceil(max)),w=window.innerWidth<590?Math.max(282,window.innerWidth-53):680,dx=(w-62)/Math.max(1,n-1),x=i=>41+i*dx,y=x=>14+(hi-x)*(h-42)/(hi-lo),c=['#49dbcf','#4ba4ff','#aa97ff','#ffc073'][ix];
+ const pts=series.map((v,i)=>[x(i),y(v)]),line=pts.map((p,i)=>i===0?'M'+p.join(','):`C${p[0]-dx*.48} ${pts[i-1][1]},${p[0]-dx*.52} ${p[1]},${p.join(',')}`).join(' ');
+ let count=Math.min(n,w<550?4:7);
+ return `<div class="chart" style="height:${h}px"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${label}sh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".36"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+ ${seq(5,i=>{let z=lo+(hi-lo)*i/4;return `<line x1="41" y1="${y(z)}" x2="${w-21}" y2="${y(z)}" stroke="#243957" stroke-dasharray="4 4"/><text x="31" y="${y(z)+5}" text-anchor="end">${+z.toFixed(1)}</text>`}).join('')}
+ <path d="${line} L${x(n-1)},${h-28} L41,${h-28}Z" fill="url(#${label}sh)"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2.3" vector-effect="non-scaling-stroke"/>
+ ${seq(count,i=>{let j=Math.round((n-1)*i/Math.max(1,count-1)),t=data[j].at;return `<text text-anchor="middle" x="${x(j)}" y="${h-4}">${n>24?t.slice(5,10).replace('-','/'):t.slice(11,16)}</text>`}).join('')}
+ ${pts.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${i===n-1?4:2.5}" fill="${c}" stroke="#142537" stroke-width="1"/><rect x="${a-dx/2}" y="0" width="${dx}" height="${h-20}" data-tooltip="${data[i].at.slice(5,16)} · ${fmt(series[i])} ${units[ix]}" fill="transparent"/>`).join('')}</svg><output></output></div>`
+}
+function homeChart(){
+ let a=hist.filter(i=>i.f==floor&&i.r==room).slice(-24*chartDays);
+ return title('充电监测趋势',seg('days',[[1,'24 小时'],[7,'近 7 天']],chartDays),'ChartSpline')+`<div class="trendTabs">${[1,0,2].map(i=>action('metric:'+i,features[i]+(units[i]?' ('+units[i]+')':''),'',i===chartMetric?'cur':'')).join('')}<small>${roomID(floor,room)}</small></div>`+graph(a,chartMetric,'trend',158)
+}
+function home(){
+ return `<div id="cards" class="metrics">${cards()}</div><div class="grid homeGrid">${scenePanel()}<section class="panel risk" id="risk">${riskPanel()}</section><section class="panel trend" id="trend">${homeChart()}</section>${panel('近期动态',go('alarms','预警记录','','minor'),'<div class="eventList" id="recent">'+recentList()+'</div>','','Radio')}</div>`
+}
+const opened=Date.now();
+
+
+const focusSelect=()=>select('floor',floors,floor,'分区');
+function roomRows(f,r){
+ let x=reading(f,r),s=assess(x),e=electrical(f,r);
+ return [['充电状态',chargerTag(f,r)],['电压 / 电流',fmt(e[1])+' V / '+fmt(e[0])+' A'],['视在功率',fmt(e[2])+' kVA'],...features.map((n,i)=>[n,fmt(x[i])+' '+units[i]]),['模型分数',tag(fmt(s.score)+' · '+s.level,s.color)]]
+}
+function chargerTag(f,r){
+ return triggered()&&drill.f===f&&drill.r===r?tag('模拟停充','red'):occupied(f,r)?tag('充电中'):tag('空闲','blue')
+}
+function showRoom(){
+ dialog('B1 · '+zone(floor)+' · '+roomID(floor,room),detail(roomRows(floor,room))+`<p class="note">当前快照 · ${stamp().slice(-8)}。读数为模拟值。</p><div class="actions">${go('ai','查看研判','BrainCircuit','soft')+action('prepare','在此演练','CirclePlay','primary')}</div>`)
+}
+function space(){return intro('B1 层充电分区','每区 12 个车位。选择车位查看实时参数，切换全区可比较四个分区。',locationControls())+`<div class="grid">${scenePanel(true)}${panel('车位详情',action('prepare','在此演练','CirclePlay','soft'),'<div id="spaceRead">'+detail(roomRows(floor,room))+'</div>','','BatteryCharging')}</div>`}
+let kindFilter='',deviceFilter='',filterDate='',filterKind=1,filterF=1,filterR=3,offset=0,insId='EL-A03',insFloor=1,insKind='EL';
+function filteredDevices(){
+ let a=devices(floor).filter(d=>(!kindFilter||kindFilter===d.kind)&&(!deviceFilter||d.id.includes(deviceFilter.toUpperCase())));
+ return table(['编号','设备类型','位置','在线状态','读数 / 反馈','操作'],a.map(d=>{
+ const x=reading(d.f,d.r),t=d.f==drill.f&&linked(),inspect=recordEvent(d.id),state=inspect?.result==='待整改'?tag('待整改','orange'):tag('在线');
+ let val={SD:fmt(x[0]),TD:fmt(x[1])+' °C',CO:fmt(x[2])+' ppm',RC:fmt(x[4])+' mA',EL:chargerTag(d.f,d.r),FE:inspect?.result||'待核查',CAM:'模拟画面',SP:'待机',EX:t&&[1,4].includes(drill.kind)?'模拟反馈':'待机'}[d.kind];
+ return [d.id,d.name,zone(floor)+' · '+d.pos,state,val,action('inspect:'+d.id,'巡检','','minor')]
+ }))
+}
+function facility(){
+ return intro('设备台账','每区 68 个点位，全库共 272 个。消防设施只展示教学反馈。',focusSelect()+select('kind',[['','全部设备'],...Object.entries(kinds)],kindFilter,'设备类型')+`<input aria-label="搜索设备编号" id="devSearch" placeholder="输入编号，如 TD-A03" value="${escapeHTML(deviceFilter)}">`)+
+ `<div class="stats">${[['灭火器','16','具'],['摄像头','8','个'],['喷淋反馈','4','路'],['排烟反馈','4','路']].map(([t,v,u])=>statBox(t,v,u)).join('')}</div><section class="panel" id="deviceRows">${filteredDevices()}</section>`
+}
+function electricTable(){
+ const a=seq(12,i=>i+1);
+ return table(['车位','状态','电压 / V','电流 / A','视在功率 / kVA','枪温 / °C','剩余电流 / mA','模型研判',''],a.map(r=>{
+ let [i,u,p]=electrical(floor,r),x=reading(floor,r),s=assess(x);
+ return [roomName(floor,r),chargerTag(floor,r),fmt(u),fmt(i),fmt(p),fmt(x[1]),fmt(x[4]),tag(s.level,s.color),action('pick:'+r,'详情','','minor')]
+ }))
+}
+function electric(){return intro(zone(floor)+'充电回路','按单相交流回路模拟。视在功率由电压和电流相乘得到。',focusSelect()+action('electricCSV','导出快照','Download','soft'))+`<section class="panel" id="electricTable">${electricTable()}</section>`}
+function statBox(n,v,u='',c='blue'){return `<div class="panel statBox ${c}"><small>${n}</small><b class="num">${v} <em>${u}</em></b></div>`}
+let lab=null,missing=false;
+function reasons(x){
+ let a=assess(x),bad=a.score==null;
+ return gauge(a)+`<div class="note ${a.color}">${a.reason}</div>`+
+ (bad?'<p class="note">通道缺失时不以零补值，不输出模型分数。原有独立报警与保护系统继续运行。</p>':
+ `<div class="bars">${a.terms.map((t,i)=>`<div><span>${features[i]}</span><div><i style="width:${Math.min(Math.abs(t)/6*100,100)}%;background:${t<0?'#8c9eff':'#31c7da'}"></i></div><b>${t>0?'+':''}${t.toFixed(2)}</b></div>`).join('')}</div><p class="note">各项为对数几率贡献，截距为 −4.007。分数来自合成数据，不能解释为真实事故概率。</p>`)
+}
+function aiPage(){
+ let x=lab||reading(),pp=lab?'自定义试算':'实时读数';
+ return intro('多源异常识别','调节读数可单独试算，不改变其他页面的状态。',locationControls())+
+ `<div class="grid two">${panel(pp,action('resumeAI','恢复实时','RefreshCw','minor'),`<div class="content lab"><div class="actions">${['稳定充电','枪头过热','尾气干扰','电流异常'].map((t,i)=>action('preset:'+i,t)).join('')}</div>
+ <div id="sliders">${features.map((n,i)=>`<label class="rangeRow"><span>${n}</span>${range([0,5,0,-15,0][i],[100,120,120,25,80][i],x[i],.1,'lab'+i)}<b id="v${i}">${fmt(x[i])} ${units[i]}</b></label>`).join('')}</div>
+ <label class="check"><input type="checkbox" id="loss" ${missing?'checked':''}> 模拟 CO 数据缺失</label>
+ <p class="note">基础筛查线为 35 分。演练中连续 3 秒达到 50 分触发预警，连续 2 秒达到 75 分即可独立触发模拟报警。分数取整仅用于仪表展示。</p></div>`,'','SlidersHorizontal')}
+ ${panel('研判依据',tag('逻辑回归','blue'),`<div class="content" id="reasons">${reasons(missing?x.map((v,i)=>i===2?null:v):x)}</div>`,'','BrainCircuit')}</div>
+ ${panel('独立合成测试集 · 1,200 个样本',action('modelInfo','模型说明','Info','minor'),table(['筛查方式','真阳性','误报','漏报','真阴性','召回率','精确率','F1'],[['单烟雾指数 ≥ 5',524,476,76,124,'87.33%','52.40%','65.50%'],['五特征融合 ≥ 35',565,99,35,501,'94.17%','85.09%','89.40%']]))}`
+}
+function modelInfo(){dialog('模型与验证',`<p>8 类假设工况各生成 500 个训练、100 个验证和 150 个测试样本。验证集上用 4 倍漏报代价选择筛查线。</p><p>按烟雾指数、枪温、CO、10 秒温差、剩余电流的顺序，将输入换算为 S/40、(T−30)/30、C/25、ΔT/5、L/25。</p><p>线性项 z 的截距与五个系数依次为 ${weights.join('，')}。模型分数为 100 / (1 + exp(−z))。</p><p>分类结果只反映设定分布上的表现。高负荷工况和尾气均可能造成误报，模型无法判断车内电芯状态。</p>`)}
+function sensorChange(){
+ lab=seq(5,i=>+$('#lab'+i).value);missing=$('#loss').checked;
+ lab.forEach((v,i)=>$('#v'+i).textContent=missing&&i===2?'缺失':fmt(v)+' '+units[i]);
+ $('.lab').closest('section').querySelector('h2').textContent='自定义试算';
+ $('#reasons').innerHTML=reasons(missing?lab.map((v,i)=>i===2?null:v):lab)
+}
+function previewCam(){
+ let inZone=active()&&floor===drill.f&&((drill.r-1)%6<3?1:2)==camSide;
+ return `<div class="camera"><svg viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="camfloor" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6b8192"/><stop offset="1" stop-color="#2b4156"/></linearGradient></defs>
+ <rect width="800" height="440" fill="#29394c"/><path d="M0 0H800L510 151H292Z" fill="#364a5e"/><path d="M0 440H800V306L485 218H300L0 310Z" fill="url(#camfloor)"/><rect x="300" y="150" width="200" height="75" fill="#172d3d"/><rect x="358" y="163" width="85" height="62" fill="#0a1b2c"/><rect x="381" y="156" width="40" height="6" fill="#61ffbe"/>
+ ${seq(6,j=>{let k=1/(1+j*.48),y=200-164*k;return `<path d="M${400-406*k} ${y}h${812*k}" stroke="#121f30" stroke-width="${14*k}"/><path d="M${400-201*k} ${y}h${132*k} m${138*k} 0 h${132*k}" stroke="#d6efff" stroke-width="${6*k}"/>`}).join('')}
+ <path d="M210 440L350 225 M610 440L450 225" stroke="#a5c9d5" stroke-width="4"/>
+ ${[1,-1].map(v=>seq(4,j=>{let k=1/(1+(3-j)*.62);return `<g transform="translate(${400-330*v*k} ${200+160*k}) scale(${v*k},${k})"><path d="M-91 0V-83L-54-127H41L76-84V-13Z" fill="${j%2?'#6383a2':'#8c9fad'}"/><path d="M-78-87L-46-120H36L60-87Z" fill="#152838"/><rect x="-70" y="-70" width="119" height="12" fill="#eeb990"/><rect x="-35" y="-41" width="47" height="15" rx="4" fill="#168676"/><path d="M84 25V-272H123V26Z" fill="#768c9d"/><rect x="84" y="-101" width="39" height="36" fill="#d0a229"/></g>`}).join('')).join('')}
+ ${inZone&&triggered()?'<rect x="47" y="176" width="704" height="202" fill="#ff623a1d" stroke="#ff8d63" stroke-width="3"/>':''}</svg>
+ <div class="camMeta">CAM-${roomName(floor,camSide)} · 模拟画面<span id="camClock">${stamp()}</span></div>
+ <div class="camCaption">${inZone?roomID(floor,drill.r)+' · '+phase():zone(floor)+' · '+(camSide==1?'西侧':'东侧')+'车道'}</div></div>`
+}
+function camera(){return intro('公共车道模拟监控','画面为程序绘制的场景示意，未接入摄像头。框选表示该通道关联到模拟报警。',focusSelect()+seg('cam',[[1,'西侧'],[2,'东侧']],camSide))+
+ `<div class="grid"><section class="panel" id="camera">${previewCam()}</section>${panel('监控通道',tag('8 个点位','blue'),`<div class="content camList">${floors.map(([f])=>[1,2].map(r=>action('camPick:'+f+'-'+r,zone(f)+(r===1?'西侧':'东侧')+' · CAM-'+roomName(f,r),'Cctv',f===floor&&r===camSide?'soft':'')).join('')).join('')}</div>`)}</div>`}
+function evacInfo(){
+ let side=evacSide==='west'?'东':evacSide==='east'?'西':(room-1)%6>=3?'东':'西';
+ return detail([['演示起点',roomID(floor,room)+' 旁的车道'],['西侧出口',evacSide=='west'?tag('封闭','orange'):tag('可用')],['东侧出口',evacSide=='east'?tag('封闭','orange'):tag('可用')],['路径终点',side+'侧出口'],['演练状态',phase()],['联动反馈',linked()?'模拟已返回':'待机']])+`<div class="content"><p class="note">示意线按出口可用性和横向距离绘制，未计算烟层、热辐射或通行能力。真实事件按现场应急预案和消防救援指令处置。</p></div>`
+}
+function evac(){return intro('出口可用性演示','切换封闭出口，查看当前车位附近的路径变化。',locationControls()+select('closure',[['none','出口均可用'],['west','西出口封闭'],['east','东出口封闭']],evacSide,'出口情况'))+`<div class="grid">${scenePanel(true)}${panel('疏散示意','',`<div id="evacInfo">${evacInfo()}</div>`,'','Route')}</div>`}
+
+
+function inspection(){
+ let devicesHere=devices(insFloor).filter(d=>d.kind===insKind);
+ if(!devicesHere.find(d=>d.id==insId))insId=devicesHere[0].id;
+ return intro('巡检与整改','每次提交追加一条记录，台账采用该设备最近一次巡检结果。记录仅保存在当前浏览器。',action('insExport','导出巡检','Download','soft'))+
+ `<div class="grid side">${panel('登记巡检','',`<form id="inspectForm" class="form">
+ <label>分区${select('insFloor',floors,insFloor,'巡检分区')}</label><label>类型${select('insKind',Object.entries(kinds),insKind,'巡检设备类型')}</label><label>设备${select('insId',devicesHere.map(d=>[d.id,d.id+' · '+d.pos]),insId,'巡检设备')}</label><label>巡检结果${select('result',['正常','待整改','已整改'],'正常','结果')}</label>
+ <label>情况说明<textarea maxlength="300" id="insNote" rows="3" placeholder="填写检查项目、异常或复核结果" required></textarea></label><button class="primary" type="submit">${ico('Check',17)} 保存记录</button></form>`,'','ClipboardCheck')}
+ ${panel('巡检记录',tag(cache.inspections.length+' 条','blue'),
+ table(['日期与时间','设备','状态','说明','操作'],cache.inspections.map(a=>[a.time.slice(5),escapeHTML(a.id),tag(escapeHTML(a.result),a.result==='待整改'?'orange':'green'),'<div class="wrap">'+escapeHTML(a.note)+'</div>',a.result==='待整改'&&recordEvent(a.id)===a?action('repair:'+a.id,'复核','','minor'):'—'])))}</div>`
+}
+function insSave(){
+ let note=$('#insNote').value.trim();if(!note){toast('请输入巡检说明');return}
+ cache.inspections.unshift({id:$('#insId').value,time:stamp(),result:$('#result').value,note});persist();draw();if(!volatile)toast('巡检记录已保存')
+}
+function filteredHistory(){return hist.filter(a=>(!filterDate||a.at.startsWith(filterDate))&&(!filterF||a.f==filterF)&&(!filterR||a.r==filterR))}
+function histHeaders(){return ['采样时间','车位','烟雾指数','枪温 / °C','CO / ppm','10 秒温差 / °C','剩余电流 / mA','筛查分数']}
+function histRow(a){return [a.at,roomName(a.f,a.r),...a.x.map(fmt),fmt(assess(a.x).score)]}
+function historyPage(){
+ let a=filteredHistory(),daily=new Map();
+ for(const o of a){let d=daily.get(o.at)||{at:o.at,x:[0,0,0,0,0],n:0};d.n++;d.x=d.x.map((v,i)=>v+o.x[i]);daily.set(o.at,d)}
+ const rows=[...daily.values()].map(d=>({at:d.at,x:d.x.map(v=>v/d.n)}));
+ let count=Math.max(Math.ceil(a.length/18),1);offset=clamp(offset,0,count-1);
+ return intro('近 7 天历史数据','168 个整点的合成快照，独立于秒级演练记录。图中显示所选车位每小时的均值。',action('historyCSV','导出筛选结果','Download','primary',!a.length?'disabled':''))+
+ `<div class="filters">${select('hf',[[0,'全部分区'],...floors],filterF,'分区')+select('hr',[[0,'全部车位'],...seq(12,i=>[i+1,filterF?roomName(filterF,i+1):pad(i+1)+' 号位'])],filterR,'车位')+select('hk',features.map((t,i)=>[i,t]),filterKind,'历史参数')}<input type="date" id="hdate" aria-label="筛选日期" min="${hist[0].at.slice(0,10)}" max="${hist.at(-1).at.slice(0,10)}" value="${filterDate}">${action('clear','清空筛选','RotateCcw','minor')}</div>
+ ${panel(features[filterKind]+(units[filterKind]?' / '+units[filterKind]:''),tag(rows.length+' 个时刻','blue'),graph(rows,filterKind,'history',214),'histChart')}
+ ${panel('数据明细',`<small>共 ${a.length} 条 · ${offset+1} / ${count} 页</small>`+action('prev','上页','','',offset===0?'disabled':'')+action('next','下页','','',offset+1>=count?'disabled':''),table(histHeaders(),a.slice().reverse().slice(18*offset,18*offset+18).map(histRow)))}`
+}
+function alarmBody(){
+ let p=plan(),d=drill;
+ let state=triggered()?d.ack!=null?'已签收':'待签收':active()&&p.warn!=null?'连续预警':active()&&p.watch!=null?'需关注':'无活动报警';
+ let a=active()?`<div class="content">${detail([['事件位置',roomID(d.f,d.r)],['情景',scenarios[d.kind]],['首次关注',when(p.watch)],['连续预警',when(p.warn)],['模拟报警',when(p.alarm)],['人工签收',when(d.ack)]])}<div class="actions">${action('ack','签收模拟报警','CheckCheck','primary',!triggered()||d.ack!=null?'disabled':'')+go('drill','返回演练','CirclePlay')}</div></div>`:
+ `<div class="blank">${ico('ShieldCheck',45)}<b>暂无活动报警</b><p>启动演练后可在此查看触发依据并签收。</p>${go('drill','进入事故演练','CirclePlay','soft')}</div>`;
+ return `<div class="grid two">${panel('活动事件',tag(state,triggered()?'red':active()?'orange':'green'),a)}
+ ${panel('触发条件',action('modelInfo','模型说明','Info','minor'),`<div class="content rules"><p>${tag('关注','yellow')}瞬时分数 ≥ 35，记录首次越线时刻。</p><p>${tag('预警','orange')}连续 3 个一秒采样点的分数 ≥ 50。</p><p>${tag('报警','red')}连续 2 个一秒采样点的分数 ≥ 75。</p><p class="note">报警可直接触发。签收只记录操作时间，模拟停充状态持续到演练结束。这里的分级与延时均为教学假设，不作用于真实设备。</p></div>`)}
+ </div>${archive('历史事件',true)}`
+}
+function archive(t,alarmOnly=false){
+ let a=cache.reports.map((d,i)=>[d,i]).filter(([d])=>!alarmOnly||d.watch!=null);
+ return panel(t,tag(a.length+' 条','blue'),table(['演练开始','车位','情景','峰值','模拟报警','签收','状态','复盘'],a.map(([d,i])=>[d.start,roomName(d.f,d.r),scenarios[d.kind],fmt(d.peak),when(d.alarm),when(d.ack),tag(d.status,d.status==='完成'?'green':'orange'),action('report:'+i,'查看报告','FileText','minor')])))
+}
+function report(i){
+ let d=cache.reports[i],data=timeline(d);
+ dialog('演练报告 · '+roomName(d.f,d.r),detail(reportRows(d))+`<div class="actions">${action('json:'+i,'完整 JSON','Download')+action('reportCSV:'+i,'逐秒 CSV','Download')+action('txt:'+i,'文本报告','FileText','primary')}</div>`)
+}
+function exportReport(i,k){
+ const d=cache.reports[i],p=timeline(d),n='泊安演练_'+roomName(d.f,d.r)+'_'+d.id;
+ if(k==='json')download(n+'.json',JSON.stringify({标题:'地下车库充电异常教学演练',摘要:Object.fromEntries(reportRows(d)),配置:d,输入顺序:features,计量单位:units,模型权重:weights,序列:p.rows},null,2),'application/json');
+ else if(k==='reportCSV')csv(n,[['模拟秒','车位','烟雾指数','枪温_C','一氧化碳_ppm','10秒温差_C','剩余电流_mA','模型分数','瞬时研判','模拟报警','签收'],...p.rows.map(a=>[a.i,roomName(d.f,d.r),...a.x,a.score.toFixed(5),a.level,d.alarm!=null&&a.i>=d.alarm?'是':'否',d.ack!=null&&a.i>=d.ack?'是':'否'])]);
+ else download(n+'.txt','\ufeff地下车库充电安全演练报告\r\n\r\n'+reportRows(d).map(a=>a.join('　  ')).join('\r\n')+'\r\n\r\n复盘提示\r\n'+(d.alarm==null?'未达到连续报警条件。检查首次关注时间、峰值及持续时长。':d.ack!=null?'从触发至签收用时 '+(d.ack-d.alarm)+' 个模拟秒，签收不等于风险解除。':'报警未签收。建议复盘通知与岗位响应。')+'\r\n模拟停充不代表电气隔离；本报告不能作为工程验证记录。')
+}
+function drillSettings(){
+ const d=drill,disabled=active()?'disabled':'';
+ const sl=(id,o,v)=>`<select id="${id}" ${disabled}>${options(o,v)}</select>`;
+ return `<div class="form">
+ <label>情景${sl('scenario',scenarios.map((n,i)=>[i,n]),d.kind)}</label>
+ <div class="formRow"><label>分区${sl('df',floors,d.f)}</label><label>车位${sl('dr',rooms(d.f),d.r)}</label></div>
+ <div class="formRow"><label>异常强度${sl('intensity',seq(5,i=>[i+1,'等级 '+(i+1)]),d.intensity)}</label><label>播放速度${select('speed',[[1,'1 倍'],[2,'2 倍'],[5,'5 倍'],[10,'10 倍']],d.speed,'播放速度')}</label></div>
+ <div class="actions">${active()?action('pause',d.status==='paused'?'继续':'暂停',d.status==='paused'?'Play':'Pause','primary')+action('stop','结束并生成报告','Square','danger'):action('start',d.status==='done'?'再次演练':'开始演练','CirclePlay','primary')}
+ ${action('reset','重置','RotateCcw','',disabled)}</div>
+ <p class="note">${d.status==='done'?action('report:0','查看刚才的报告','FileText','soft'):'演练总长 72 秒，报警后仅模拟停充。可暂停并拖动时间轴，结束后自动归档。'}</p></div>`
+}
+function progressBlock(){
+ const d=drill,p=plan(),state=phase(),done=d.status==='done',x=sim(d.t),a=assess(x);
+ return `<div class="readTop"><b class="${a.color}">${fmt(a.score)} 分 · ${a.level}</b><span>${state} · ${d.t} / 72 s</span></div>
+ <div class="timeline">${[['首次关注',p.watch],['连续预警',p.warn],['模拟报警',p.alarm],['模拟停充',p.alarm],['疏散演示',d.t>=p.evac?p.evac:null],['联动反馈',d.t>=p.link?p.link:null]].map(([n,t])=>`<div class="${t!=null?'done':''}"><span>${n}</span><b>${t==null?'—':t+' s'}</b></div>`).join('')}</div>
+ <div class="sensorStrip">${[1,3,4,0,2].map(i=>`<span>${features[i]} <b>${fmt(x[i])} ${units[i]}</b></span>`).join('')}</div>
+ <div class="actions">${active()&&p.alarm!==null?action('ack',d.ack==null?'签收模拟报警':'已于 '+d.ack+' s 签收','CheckCheck','primary',d.ack==null?'':'disabled'):''}${go('alarms','预警中心','Siren','minor')+go('evac','疏散示意','Route','minor')}<small>${p.alarm!=null&&p.link<=d.t?([1,4].includes(d.kind)?'模拟排烟反馈已返回':'模拟充电桩状态已返回'):''}</small></div>`
+}
+function drillPage(){
+ return `<div class="grid side">${panel('演练设置',tag('教学模拟','blue'),drillSettings(),'','SlidersHorizontal')}${scenePanel()}</div>`+
+ panel('演练时间轴',active()?tag(drill.status==='paused'?'已暂停':'运行中',drill.status==='paused'?'orange':'green'):tag(phase(),'blue'),`<div class="content"><input aria-label="演练进度" type="range" min="0" max="72" id="seek" value="${drill.t}" ${active()?'':'disabled'}><div id="progress">${progressBlock()}</div></div>`,'','Timer')+archive('演练档案')
+}
+function syncDrill(){
+ floor=drill.f;room=drill.r;view='whole';zoom=1;angle=-.43;tilt=.59;
+ if(room>6)angle+=Math.PI
+}
+function startDrill(){
+ if(active())return;
+ drill={...drill,status:'live',ack:null,t:0,id:'EV'+Date.now(),start:stamp()};syncDrill();draw()
+}
+function advance(t,seek=false){
+ if(!active())return;
+ drill.t=clamp(Math.round(t),0,72);
+ if(seek)drill.status='paused';
+ if(drill.ack!=null&&drill.t<drill.ack)drill.ack=null;
+ if(drill.t===72&&!seek){endDrill();draw();toast('演练完成，已生成报告');return}
+ refresh()
+}
+
+function draw(){
+ constructNav();tickHeader();dragState=null;hoverFloor=0;
+ $('#main').innerHTML=({home,space,alarms:alarmBody,facility,electric,cam:camera,ai:aiPage,evac,inspect:inspection,history:historyPage,drill:drillPage})[page]();
+ rail();sceneInit()
+}
+function navigate(id){
+ if(!nav.some(x=>x[0]===id))return;
+ if($('#dlg').open)$('#dlg').close();
+ document.body.classList.remove('navOpen');page=id;
+ if(active()&&['ai','evac','electric','space','home','cam','drill'].includes(id)){syncDrill();camSide=(room-1)%6<3?1:2}
+ if(id==='drill'){if(drill.status==='ready'){drill.f=floor;drill.r=room}syncDrill()}
+ if(id==='history'){filterF=floor;filterR=room;filterDate='';offset=0}
+ if(id==='ai'){lab=null;missing=false}
+ if(id==='evac'){view='split';angle=0;zoom=1}
+ if((id==='space'||id==='home')&&!active()){angle=-.43;tilt=.59;view='whole';zoom=1}
+ draw();window.scrollTo(0,0)
+}
+function refresh(){
+ tickHeader();
+ const set=(id,fn)=>{let n=$(id);if(n)n.innerHTML=fn()};
+ set('#cards',cards);set('#risk',riskPanel);set('#recent',recentList);
+ set('#spaceRead',()=>detail(roomRows(floor,room)));set('#deviceRows',filteredDevices);set('#electricTable',electricTable);set('#camera',previewCam);set('#evacInfo',evacInfo);set('#progress',progressBlock);
+ if(page==='alarms')$('#main').innerHTML=alarmBody();
+ if(page==='ai'&&!lab){let x=reading();x.forEach((v,i)=>{$('#lab'+i).value=v;$('#v'+i).textContent=fmt(v)+' '+units[i]});$('#reasons').innerHTML=reasons(x)}
+ if($('#seek'))$('#seek').value=drill.t;
+ if($('#building')){rail();renderScene()}
+}
+function syncFocus(){if(active()){floor=drill.f;room=drill.r}}
+function onAction(id){
+ const [k,v]=id.split(':'),n=+v,d=drill;
+ switch(k){
+ case 'menu':document.body.classList.toggle('navOpen');break;
+ case 'full':(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('此浏览器限制了全屏，可尝试按 F11'));break;
+ case 'close':$('#dlg').close();break;
+ case 'view':view=v;zoom=1;angle=v==='split'?0:-.43;tilt=.59;$$('[data-act^="view:"]').forEach(b=>{let on=b.dataset.act===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});renderScene();break;
+ case 'zoomIn':case 'zoomOut':zoom=clamp(zoom*(k==='zoomIn'?1.2:1/1.2),.6,2.4);renderScene();break;
+ case 'resetCam':zoom=1;angle=view==='split'?0:-.43;tilt=.59;renderScene();break;
+ case 'expand':$('.scene').classList.toggle('open');break;
+ case 'floor':{
+   if(page==='drill'&&active()){toast('演练期间固定显示目标分区');return}
+   let expanded=$('.scene').classList.contains('open');floor=n;
+   if(page==='drill'){drill.f=floor;drill.r=room;drill.status='ready';drill.t=0}
+   if(view==='single')view='whole';draw();if(expanded)$('.scene').classList.add('open');break}
+ case 'focus':syncFocus();showRoom();break;
+ case 'pick':room=n;showRoom();break;
+ case 'days':chartDays=n;$('#trend').innerHTML=homeChart();break;
+ case 'metric':chartMetric=n;$('#trend').innerHTML=homeChart();break;
+ case 'inspect':case 'repair':{
+  let o=allDevices.find(x=>x.id===v);if(!o)return;
+  insFloor=o.f;insKind=o.kind;insId=o.id;navigate('inspect');if(k==='repair'){$('#result').value='已整改';$('#insNote').focus()}break}
+ case 'insExport':if(cache.inspections.length)csv('泊安巡检记录',[['时间','设备','结果','说明'],...cache.inspections.map(i=>[i.time,i.id,i.result,i.note])]);else toast('暂无可导出的巡检记录');break;
+ case 'electricCSV':csv(zone(floor)+'充电状态',[['车位','电流_A','电压_V','视在功率_kVA','枪温_C','剩余电流_mA'],...seq(12,i=>[roomName(floor,i+1),...electrical(floor,i+1),reading(floor,i+1)[1],reading(floor,i+1)[4]])]);break;
+ case 'resumeAI':lab=null;missing=false;draw();break;
+ case 'preset':lab=[[7,36,4,0,3],[13,63,6,4,6],[10,32,21,.1,3],[8,37,5,.7,24]][n];missing=false;draw();break;
+ case 'modelInfo':modelInfo();break;
+ case 'cam':camSide=n;draw();break;
+ case 'camPick':[floor,camSide]=v.split('-').map(Number);draw();break;
+ case 'historyCSV':csv('泊安历史数据',[histHeaders(),...filteredHistory().map(histRow)]);break;
+ case 'prev':case 'next':offset+=k==='prev'?-1:1;draw();break;
+ case 'clear':filterDate='';filterF=filterR=offset=0;draw();break;
+ case 'prepare':if(active()){toast('已有演练正在进行');$('#dlg').close();navigate('drill');return}drill=emptyDrill();navigate('drill');break;
+ case 'start':startDrill();break;
+ case 'pause':d.status=d.status==='paused'?'live':'paused';draw();break;
+ case 'stop':endDrill();draw();toast('已生成本次演练报告');break;
+ case 'reset':if(active())return;drill=emptyDrill();syncDrill();draw();break;
+ case 'ack':if(triggered()&&d.ack===null){d.ack=d.t;refresh();toast('已记录签收时间，报警保持至演练结束')}break;
+ case 'report':report(n);break;
+ case 'reportCSV':case 'json':case 'txt':exportReport(n,k);break
+ }
+}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button,[data-act]');if(!b)return;
+ if(b.dataset.nav)navigate(b.dataset.nav);
+ else if(b.dataset.act)onAction(b.dataset.act);
+});
+document.addEventListener('change',e=>{
+ let {id,value:v}=e.target,n=+v;
+ if(['hf','hr','hdate','hk'].includes(id))offset=0;
+ if(['df','dr','scenario','intensity'].includes(id)&&!active()){drill.status='ready';drill.t=0;drill.ack=null}
+ switch(id){
+  case 'floor':floor=n;break;case 'room':room=n;break;
+  case 'kind':kindFilter=v;break;
+  case 'closure':evacSide=v;break;
+  case 'insFloor':insFloor=n;break;case 'insKind':insKind=v;break;
+  case 'insId':insId=v;return;
+  case 'hf':filterF=n;break;case 'hr':filterR=n;break;
+  case 'hdate':filterDate=v;break;case 'hk':filterKind=n;break;
+  case 'scenario':drill.kind=n;break;case 'df':drill.f=n;syncDrill();break;
+  case 'dr':drill.r=n;syncDrill();break;
+  case 'intensity':drill.intensity=n;break;case 'speed':drill.speed=n;return;
+  case 'seek':seekTo(n);return;
+  default:return
+ }
+ if(['floor','room'].includes(id)&&page==='ai'){lab=null;missing=false}
+ draw()
+});
+function seekTo(n){
+ if(!active())return;
+ advance(n,true);
+ const b=$('[data-act="pause"]'), badge=$('#progress').closest('section').querySelector('.tag');
+ if(b)b.innerHTML=ico('Play',17)+'继续';
+ if(badge){badge.className='tag orange';badge.textContent='已暂停'}
+}
+document.addEventListener('input',e=>{
+ let id=e.target.id;
+ if(/^lab\d+$/.test(id)||id==='loss')sensorChange();
+ if(id==='devSearch'){deviceFilter=e.target.value.trim();$('#deviceRows').innerHTML=filteredDevices()}
+ if(id==='seek')seekTo(+e.target.value);
+});
+document.addEventListener('submit',e=>{if(e.target.id==='inspectForm'){e.preventDefault();insSave()}});
+document.addEventListener('pointermove',e=>{
+ let tip=e.target.dataset?.tooltip;if(!tip)return;
+ let wrap=e.target.closest('.chart'),out=wrap.querySelector('output');out.textContent=tip;out.style.display='block';out.style.left=clamp(e.clientX-wrap.getBoundingClientRect().left-70,0,Math.max(0,wrap.clientWidth-out.offsetWidth))+'px'
+});
+document.addEventListener('pointerout',e=>{if(e.target.dataset?.tooltip)e.target.closest('.chart').querySelector('output').style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open){$('.scene.open')?.classList.remove('open');document.body.classList.remove('navOpen')}});
+let oldWidth=innerWidth,resizeDelay;
+window.addEventListener('resize',()=>{clearTimeout(resizeDelay);resizeDelay=setTimeout(()=>{if(innerWidth===oldWidth)return;oldWidth=innerWidth;if($('#trend'))$('#trend').innerHTML=homeChart();if(page==='history')draw()},160)});
+draw();
+setInterval(()=>{
+ if(drill.status==='live')advance(drill.t+drill.speed);
+ else{tickHeader();if($('#camClock'))$('#camClock').textContent=stamp();if(new Date().getSeconds()%8===0&&!dragState&&page!=='drill'&&page!=='alarms')refresh()}
+},1000);
+
+
+/* Lucide icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+</script>
+</body></html>
